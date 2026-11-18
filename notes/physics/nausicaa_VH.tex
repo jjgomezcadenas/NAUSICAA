@@ -32,11 +32,10 @@ electronic noise and
 their expression as an equivalent charge at the pad, the effect of integrating
 over a frame and of subtracting consecutive frames, and the charge
 bookkeeping of a two-capacitor architecture that performs that subtraction in
-the analogue domain. It then analyses a cascode amplifier with source degeneration, the
-bandwidth and stability constraints of a real amplifier, and the role of the
-pad capacitance. The last sections compare the reset architecture, VH1, now
-the standard readout, with the baseline continuous-discharge amplifier, and
-describe its simulation.
+the analogue domain. It compares this architecture, VH1, now the standard
+readout, with the baseline continuous-discharge amplifier, describes the
+amplifier stage both use, the bandwidth, stability and input impedance of a
+real amplifier, and the SPICE prototype and simulation of VH1.
 \end{abstract}
 \tableofcontents
 
@@ -47,11 +46,19 @@ describe its simulation.
 %The analysis uses one set of symbols throughout.
 %
 \begin{itemize}
+\item Baseline circuit: the NAUSICAA charge amplifier with a discharge
+  transistor that empties $\Cf=\SI{3}{fF}$ continuously, with a decay time of
+  \SI{19.5}{s}. Its output is converted every \SI{100}{\micro s}.
+\item VH1: the same amplifier stage, with four transistors resized
+  (Section~\ref{sec:vh1devices}) and without the discharge transistor. It is
+  reset by a switch and has two feedback capacitors of \SI{20}{fF}, exchanged
+  every frame (Section~\ref{sec:swap}). Its output is converted twice per
+  frame.
 \item $\CD$: capacitance of the pad and its connection to the amplifier
   input, in farad (typically \SI{1.25}{pF}).
   %between \SIlist{1;5}{pF} for the TopMetal pad. Where the amplifier's
   %own input capacitance matters it is included in $\CD$.
-\item $\Cf$: feedback capacitance (typically \SI{20}{fF}). 
+\item $\Cf$: feedback capacitance.
 %The present NAUSICAA circuit uses
 %  \SI{3}{fF}. The VH1 readout of Sections~\ref{sec:vh1} and
 %  \ref{sec:vh1sim} was prototyped with the same value and is produced with
@@ -242,15 +249,15 @@ divided by the feedback capacitance. Furthermore:
   \label{eq:sharing}
   \end{equation}
 %
-  With the values that we will be using in our proposed circuit (Section~\ref{sec:vh1devices}), $\Cf=\SI{20}{fF}$ and $A=\vhImpAzero{}$, only \SI{0.7}{\percent} of the charge stays on a
+  With the values of VH1 (Section~\ref{sec:vh1devices}), $\Cf=\SI{20}{fF}$ and $A=\vhImpAzero{}$, only \SI{0.7}{\percent} of the charge stays on a
   \SI{1.25}{pF} pad; adding the amplifier's own input capacitance of
   \SI{2.6}{pF} to the pad raises it to \SI{2}{\percent}.
 \end{itemize}
 %
 
 The feedback resistor $R_f$ of Fig.~\ref{fig:csa} lets the collected charge
-leak away with the time constant $\tau_f=R_f\Cf$, so that the output returns
-to its resting value and the amplifier never saturates. The baseline NAUSICAA
+leak away with the time constant $\tau_f=R_f\Cf$. The output returns to its
+resting value and the amplifier never saturates. The baseline NAUSICAA
 amplifier used a transistor for this purpose, with a measured
 small-signal decay time of \SI{19.5}{s}. The VH1 design, instead, 
 removes the resistor and resets the amplifier with a switch, using the
@@ -273,17 +280,18 @@ current noise $i_R$ directly into the gate node, in parallel with $\Cf$.}
 Fig.~\ref{fig:cascode} shows a possible implementation (a cascode) of the CSA circuit (Fig.~\ref{fig:csa}). 
 The noise of
 the circuit is dominated by the input transistor (M1 in the figure)\footnote{The
-pad is directly connected to M1 gate and the noise of all the other transistors
-referred to that gate is suppressed by their
-gain.}.
+pad is directly connected to M1 gate and, in this stage, the noise of all the
+other transistors referred to that gate is suppressed by their gain. In the
+folded cascode of the baseline circuit and VH1, M2 and M3 add their own noise
+(Section~\ref{sec:folded}).}.
 
 The noise of M1 is referred to its gate. A noisy transistor is equivalent
-to a noiseless one with a voltage source in series with its gate, whose
-spectrum is chosen so that, multiplied by the transconductance $g_m$, it
-reproduces the fluctuations of the drain current. With this replacement
-the amplifier itself is noiseless, and all of its noise is concentrated in
-sources placed between the gate node, where the pad and the feedback
-branch connect, and the amplifier input, which stays at the virtual ground.
+to a noiseless one with a voltage source in series with its gate. This
+source, multiplied by the transconductance $g_m$, reproduces the
+fluctuations of the drain current. With this replacement
+the amplifier itself is noiseless. All of its noise sits in sources between
+the gate node and the amplifier input. The pad and the feedback branch
+connect to the gate node. The amplifier input stays at the virtual ground.
 
 Fig.~\ref{fig:noise} shows the resulting model with the relevant sources
 of noise. 
@@ -295,7 +303,7 @@ of noise.
 with $\gamma$ between $2/3$ and about $1$, and $g_m$ the transconductance.
 \item Flicker noise of the same transistor, $e_f^2=A_f/f$, from charge
   trapping at the oxide interface. It dominates below the corner frequency
-  $f_c=A_f/e_t^2$, where the two are equal, which for small transistors lies
+  $f_c=A_f/e_t^2$, where the two are equal. For small transistors $f_c$ lies
   between \si{kHz} and \si{MHz}.
 \item Thermal noise of the feedback resistor, $i_R^2=4kT_{\rm K}/R_f$. It is a
   current injected directly into the input node.
@@ -320,7 +328,7 @@ $(\CD+\Cf)/\Cf$ is about 60.
 
 A signal charge $Q$ at the pad gives
 $v_o=-Q/\Cf$, Eq.~\eqref{eq:qoverc}. The two outputs are equal in magnitude
-for $|Q|=(\CD+\Cf)\,e_n$, which defines the noise charge
+for $|Q|=(\CD+\Cf)\,e_n$. This defines the noise charge
 %\footnote{Had $e_n$ been
 %placed outside the loop, in series with the pad alone, the same steps would
 %give $q_n=\CD e_n$ exactly: the feedback capacitor would then be at the
@@ -366,7 +374,7 @@ The noise charge associated to the noise current $i_R$ is:
 \label{eq:qR}
 \end{equation}
 %
-Notice that the spectrum diverges for $ \rightarrow 0$. 
+Notice that the spectrum diverges for $f\rightarrow 0$. 
 %Integrated in a give interal ($f_l$, $f_h$), gives:
 %\[
 %q_R^2=\dfrac{4kT_{\rm K}}{4\pi^2R_f}\left(\dfrac1{f_l}-\dfrac1{f_h}\right).
@@ -423,7 +431,7 @@ In electrons, $\mathrm{ENC}^2=\langle m^2\rangle/e^2$:
 %Everything that follows is the choice of $W$.
 
 % ----------------------------------------------------------------------
-\section{Integrating over a frame: the gated integrator}
+\section{Gated integrator}
 \label{sec:gated}
 %
 \begin{figure}[htbp]\centering
@@ -444,7 +452,7 @@ that window:
  Q = \int_0^T i(t)\,\dd t .
 \end{equation}
 %
-The integral is is a convolution with a rectangle of
+The integral is a convolution with a rectangle of
 height 1 and length $T$. Its Fourier transform is
 %
 \begin{equation}
@@ -487,7 +495,7 @@ White noise verifies $e_n^2=e_t^2$, constant. Thus:
   with $x=\pi fT$ and $\int_0^\infty \sin^2x/x^2\,\dd x=\pi/2$.
   
   Equation~\eqref{eq:enct} establishes that a longer frame gives less thermal noise. For $\CD=\SI{1.25}{pF}$,
-  $e_t=\SI{5}{nV/\sqrt{Hz}}$ and $T=\SI{40}{ms}$ we obtain a negligible value of 0.14 electrons.
+  $e_t=\SI{5}{nV/\sqrt{Hz}}$ and $T=\SI{20}{ms}$ we obtain a negligible value of 0.19 electrons.
   
 
   Flicker noise, $e_n^2=A_f/f$, gives, with the same $x=\pi fT$,
@@ -519,7 +527,7 @@ White noise verifies $e_n^2=e_t^2$, constant. Thus:
 
 %
 Resistor noise, $q_R^2\propto 1/f^2$ (Eq.~\eqref{eq:qR}), makes the
-single-window integral diverge: the output holds all the charge $i_R$ has
+single-window integral diverge. The output holds all the charge $i_R$ has
 deposited since the amplifier was switched on. The readout subtracts the
 level at the start of the frame, so only the charge added during the frame
 counts:
@@ -548,7 +556,7 @@ In summary:
  + \frac{4kT_{\rm K}}{R_f}\,\frac{T}{2}\right].
 \end{equation}
 %
-The three sources of noise depend differently of the frame length. Thermal noise falls with $T$, flicker noise is almost independent of $T$, and
+The three sources of noise depend differently on the frame length. Thermal noise falls with $T$, flicker noise is almost independent of $T$, and
 resistor noise grows with it.
 
 % ----------------------------------------------------------------------
@@ -666,38 +674,35 @@ Compared with a single window, Eqs.~\eqref{eq:enct} and~\eqref{eq:encf}:
 The thermal term doubles, since the two readings are independent. The
 flicker term no longer depends on $T$ or on the time since the last
 reference. For $\CD=\SI{1.25}{pF}$, $e_t=\SI{5}{nV/\sqrt{Hz}}$,
-$T=\SI{40}{ms}$ and $A_f=e_t^2f_c$, the flicker ENC is 2 electrons for
-$f_c=\SI{1}{kHz}$ and 20 for $f_c=\SI{100}{kHz}$, against 3 and 32 for a
+$T=\SI{20}{ms}$ and $A_f=e_t^2f_c$, the flicker ENC is 2 electrons for
+$f_c=\SI{1}{kHz}$ and 20 for $f_c=\SI{100}{kHz}$, against 3 and 34 for a
 single window with a reference \SI{100}{s} earlier.
 
-The resistor term is unchanged by the subtraction: the difference of two
+The subtraction leaves the resistor term unchanged. The difference of two
 integrals of a white current has the variance of Eq.~\eqref{eq:encR}.
 
 % ----------------------------------------------------------------------
 \section{The two-capacitor architecture}
 \label{sec:swap}
 %
-\begin{figure}[htbp]\centering
+\begin{figure}[htbp!]\centering
 \includegraphics[width=\linewidth]{nausicaa_vh_swap.pdf}
 \caption{The two feedback capacitors through one cycle. $C_T$ is the total
-capacitance at the input node, $Q_X$ its charge. During reset both capacitors
+capacitance at the input node and $Q_X$ the charge on the plates of the
+feedback capacitors at that node. During reset both capacitors
 are connected between the input node and $\Vref$ and the output is shorted to
 the input. In frame 1 $C_{f1}$ is the feedback element while $C_{f2}$ stays at
 $\Vref$; in frame 2 the roles are exchanged.}
 \label{fig:swap}
 \end{figure}
 %
-An alternative way to perform the subtraction of Section~\ref{sec:cds}  is to use a circuit in which two equal capacitors
-$C_{f1}=C_{f2}$ alternate between the feedback position and an idle
-position at the reference voltage $\Vref$ (Fig.~\ref{fig:swap}). A real
-amplifier holds its input node at an offset $\Voff$.
-The input node is isolated except for the signal charge $Q_i$ of each
-frame, so its charge is conserved. $C_T$ holds the same charge,
-$C_T\Voff$, in every phase and cancels in the equations below.
+VH1 has no discharge element. Instead, two equal capacitors
+($C_{f1}=C_{f2}$) alternate between the feedback position and an idle
+position at the reference voltage $\Vref$ (Fig.~\ref{fig:swap}).
 
 %
-\paragraph{Reset.} Both capacitors have one plate at the input node, at
-$\Voff$, and the other at $\Vref$. The plate at the input node carries
+\paragraph{Reset.} Both capacitors have one plate connected to the input node, at
+$\Voff$ (the voltage offset of the amplifier) and the other at $\Vref$. Their plates at the input node carry the reset charge
 %
 \begin{equation}
  Q_{X,R} = -(\Vref-\Voff)(C_{f1}+C_{f2}).
@@ -705,15 +710,14 @@ $\Voff$, and the other at $\Vref$. The plate at the input node carries
 %
 
 \paragraph{Frame 1.} $C_{f1}$ now connects the input node to the output
-$v_{o1}$; $C_{f2}$ stays at $\Vref$. A charge $Q_{i1}$ arrives. The input-node
-plates carry
+$v_{o1}$; $C_{f2}$ stays at $\Vref$. After an input charge $Q_{i1}$, the plates carry
 %
 \begin{equation}
  Q_{X,S1} = -(\Vref-\Voff)\,C_{f2} + (\Voff-v_{o1})\,C_{f1}.
 \end{equation}
 %
-Conservation, $Q_{X,R}+Q_{i1}=Q_{X,S1}$, gives after cancelling the $C_{f2}$
-terms
+Conservation, $Q_{X,R}+Q_{i1}=Q_{X,S1}$, with the same $\Voff$ at reset and at
+readout, gives:
 %
 \begin{equation}
  -(\Vref-\Voff)C_{f1}+Q_{i1} = (\Voff-v_{o1})C_{f1}
@@ -722,167 +726,154 @@ terms
 \label{eq:vo1}
 \end{equation}
 %
-The offset has cancelled: the two $\Voff C_{f1}$ terms are equal on both
-sides. The output is the reference voltage minus the collected charge divided
-by the feedback capacitance.
 
 %
-\paragraph{Frame 2.} The capacitors exchange roles and $Q_{i2}$ arrives:
+\paragraph{Frame 2.} The capacitors exchange roles. After an input charge $Q_{i2}$, the plates carry
 %
 \begin{equation}
  Q_{X,S2} = -(\Vref-\Voff)\,C_{f1} + (\Voff-v_{o2})\,C_{f2},
  \qquad Q_{X,S1}+Q_{i2}=Q_{X,S2}.
 \end{equation}
 %
-Substituting Eq.~\eqref{eq:vo1} for the $C_{f1}$ term of $Q_{X,S1}$ and
-cancelling,
+As in Eq.~\eqref{eq:vo1}:
 %
 \begin{equation}
  \boxed{\,v_{o2} = \Vref - \frac{Q_{i1}+Q_{i2}}{C_{f2}}\,}.
 \label{eq:vo2}
 \end{equation}
 %
-Again every $\Voff$ term cancels. Three facts follow from
-Eqs.~\eqref{eq:vo1} and \eqref{eq:vo2}.
+From
+Eqs.~\eqref{eq:vo1} and \eqref{eq:vo2}, we obtain: 
 %
 \begin{itemize}
-\item Each output is referred to $\Vref$, a clean external voltage, and the
-  amplifier offset never appears. This is the subtraction of
-  Section~\ref{sec:cds} done by the capacitor swap: the idle capacitor
-  carries the reference into the feedback position.
+\item Each output is referred to $\Vref$, and the offset cancels.
 \item The charge accumulates: $v_{o2}$ holds $Q_{i1}+Q_{i2}$, and after $n$
   frames the output holds the sum of all charge since reset. The charge of
-  one frame is the difference of consecutive outputs, as in NAUSICAA now, and
-  the total charge of a track is read directly.
-\item The reset switch deposits a random charge of variance $kT_{\rm K}C$ on
-  the capacitors. Because every later output is measured against the same
-  reset, this charge cancels in differences, which is the original purpose of
-  correlated double sampling in CCDs~\cite{Janesick2001}.
+  one frame is the difference of consecutive outputs, as in Section~\ref{sec:total}, and
+  the total charge of a pad is read directly.
+\item The reset switch deposits a random charge of variance $kT_{\rm K}(C_T+C_{f1}+C_{f2})$
+  on the input node. Because every later output is measured against the same
+  reset, this charge cancels in differences~\cite{Janesick2001}.
 \end{itemize}
 
 % ----------------------------------------------------------------------
-\section{What follows for the design}
-\label{sec:conclusions}
+\section{VH1 against the baseline readout}
+\label{sec:features}
+\label{sec:nausicaa}
 %
-Four design conclusions follow from the two-capacitor architecture. Each has
-a reason and a cost.
+VH1, the readout built on the two-capacitor architecture (Section~\ref{sec:swap}),
+differs from the baseline readout in three ways:
 %
 \begin{itemize}
-\item \textbf{Offset and flicker cancellation in the analogue domain.}
-  Eqs.~\eqref{eq:vo1} and \eqref{eq:vo2} give the subtraction without
-  storing and subtracting digital samples. The cost is the switch network at
+\item \textbf{Offset removed in the analogue domain.}
+  Eqs.~\eqref{eq:vo1} and \eqref{eq:vo2} refer each output to $\Vref$. In exchange, the design requires a switch network at
   the input node, whose charge injection and leakage must be controlled.
-\item \textbf{Fewer ADC conversions.} One conversion per frame suffices, since
-  the output already holds the accumulated charge.\footnote{One conversion
-  per frame recovers the charge of the frame. Section~\ref{sec:vh1result}
-  shows that two per frame are needed to recover the charge of each bucket
-  with the least noise, because the ion pulse straddles the frame
-  boundaries.} The baseline NAUSICAA plan
-  samples every \SI{100}{\micro s} and averages 50 samples over \SI{5}{ms}
-  before differencing; that average is the sinc window of
-  Section~\ref{sec:gated} with $T=\SI{5}{ms}$ applied inside the frame.
-\item \textbf{A larger feedback capacitance.} Since the charge of a track
-  accumulates, the full-scale output must hold the whole track and the
-  converter must resolve one frame's charge within it. A larger $\Cf$ lowers
-  the voltage per ion and so the range needed; it also lowers the closed-loop
-  bandwidth, which Section~\ref{sec:real} shows to be favourable for
-  stability. The cost is a smaller signal per ion at the ADC.
-\item \textbf{A sigma-delta converter of 16 bits.} With accumulation the
-  converter needs range and resolution together: 12 bits are 4096 levels,
-  16 bits are 65\,536. A sigma-delta converter averages over its conversion
-  time, which is one more sinc window and costs nothing at frame time
-  scales.
+\item \textbf{Fewer ADC conversions.} Two per frame
+  (Section~\ref{sec:vh1result}), against one every \SI{100}{\micro s} in the
+  baseline circuit, since the output already holds the accumulated charge.
+\item \textbf{A larger feedback capacitance.} Since the charge on each pad
+  accumulates, the full-scale output must hold all the charge of a pad since reset and
+  the converter must resolve one frame's charge. This requires a larger $\Cf$.
+  Since the converter needs range and resolution at the same time, a 16-bit
+  ADC is required.
 \end{itemize}
+%
+Table~\ref{tab:compare} sets VH1 beside the baseline circuit.
+%
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}p{34mm}p{58mm}p{58mm}@{}}
+\toprule
+ & Baseline NAUSICAA circuit & VH1\\
+\midrule
+Charge removal & Discharge transistor, decay \SI{19.5}{s}, $\Cf=\SI{3}{fF}$ &
+Reset switch; no discharge element; two capacitors of \SI{20}{fF}\\
+Reference per frame & Digital difference of consecutive readings, corrected
+for the charge discharged during the frame & Output referred to $\Vref$ by the
+capacitor swap; digital difference of consecutive outputs\\
+Offset and flicker & Offset removed and flicker reduced by the digital
+difference & Offset removed by the swap; flicker reduced by the frame
+difference\\
+Discharge-element noise & Present, grows as $T$ (Eq.~\eqref{eq:encR}) and is
+untouched by the frame difference; measured in SPICE & Absent\\
+Reset noise & None & $kT_{\rm K}(C_T+C_{f1}+C_{f2})$, cancelled by the common reset\\
+Nonlinearity & Discharge transistor, nonlinear at large charge & Linear integrator up to the output range; range set by $\Cf$ and the
+ADC\\
+Conversion & 12 bits every \SI{100}{\micro s}, 50-sample average over \SI{5}{ms}
+& Two 16-bit sigma-delta conversions per frame, each integrating
+\SI{10}{ms} (Section~\ref{sec:vh1result})\\
+Charge per frame & From differences and the discharge correction & From
+differences; total charge read directly\\
+\bottomrule
+\end{tabular}
+\caption{The two readout schemes side by side.}
+\label{tab:compare}
+\end{table}
 
 % ----------------------------------------------------------------------
-\section{The amplifier: a cascode with degeneration}
+\section{The amplifier stage}
 \label{sec:cascode}
+%
+Both readouts use the same single-stage amplifier, a folded cascode
+(Section~\ref{sec:folded}); VH1 resizes four of its transistors
+(Section~\ref{sec:vh1devices}). Its gain is easier to see first on the plain
+cascode of Fig.~\ref{fig:cascode}.
 %
 \begin{figure}[htbp]\centering
 \includegraphics[height=70mm]{nausicaa_vh_cascode.pdf}
-\caption{Single-stage amplifier: input transistor M1 with a degeneration
-resistor $R$ in its source, cascode M2, and a cascoded PMOS load
-M4, M5. The output is the drain node of M2.}
+\caption{Single-stage cascode amplifier: input transistor M1, cascode M2,
+and a cascoded PMOS load M4, M5. The output is the drain node of M2. The
+resistor $R$ in the source of M1 is optional (Section~\ref{sec:real}).}
 \label{fig:cascode}
 \end{figure}
 %
-A single-stage amplifier suited to this front end is shown in
-Fig.~\ref{fig:cascode}. The input transistor M1 converts the input voltage
-into a current; the cascode M2 passes that current to a high-impedance output
-node; the PMOS pair M4, M5 is the load. A resistor $R$ in the source of M1 is
-the new element.
-
+\subsection{Gain of a cascode}
+\label{sec:cascodegain}
 %
-\paragraph{Transconductance with degeneration.} Let $v_i$ be the gate voltage
-and $i$ the drain current of M1. The source sits at $iR$, so the gate-source
-voltage is $v_i-iR$ and $i=g_{m1}(v_i-iR)$. Solving,
-%
-\begin{equation}
- i = \frac{g_{m1}}{1+g_{m1}R}\,v_i \equiv G_m\,v_i .
-\label{eq:Gm}
-\end{equation}
-%
-For $g_{m1}R\gg1$ the transconductance tends to $1/R$: it is then set by a
-resistor and no longer by the transistor's operating point, so the stage
-stays linear over a wide range of input. A large open-loop gain inside the
-feedback loop linearises the closed-loop response in the same way.
-
-%
-\paragraph{Gain.} The current $G_mv_i$ flows into the output node, whose
+The input transistor M1 converts the input voltage $v_i$ into a current
+$G_mv_i$, with $G_m=g_{m1}$. The cascode M2 passes that current to a
+high-impedance output node. The PMOS pair M4, M5 is the load. The current
+$G_mv_i$ flows into the output node, whose
 impedance is the parallel combination of the two cascodes. Looking up into
 M4, M5 the impedance is about $g_{m4}r_{d4}r_{d5}$; looking down into M2 it is
-about $g_{m2}r_{d2}$ times the impedance at the source of M2, which is the
-output resistance of the degenerated M1, $r_{d1}(1+g_{m1}R)\simeq
-g_{m1}r_{d1}R$. Here $r_d$ is the drain-source resistance of each
+about $g_{m2}r_{d2}$ times the impedance at the source of M2, the output
+resistance $r_{d1}$ of M1. Here $r_d$ is the drain-source resistance of each
 transistor. The open-loop gain is
 %
 \begin{equation}
  A = G_m\,Z_o,
  \qquad
  Z_o = \left(g_{m4}r_{d4}r_{d5}\right)\parallel
-       \left(g_{m2}r_{d2}\;g_{m1}r_{d1}R\right).
+       \left(g_{m2}r_{d2}\,r_{d1}\right).
 \end{equation}
 %
-Each cascode multiplies an output resistance by a factor $g_mr_d$, which is
-why a single stage can reach gains of several thousand.
-
-%
-\paragraph{Noise.} The resistor adds nothing to the transistor's own noise.
-It adds its own: the thermal voltage noise $4kT_{\rm K}R$ of $R$ is in series
-with the source of M1, hence in series with the gate-source voltage, and
-appears at the input with that full value. Since $e_t^2=4kT_{\rm K}\gamma/g_{m1}$
-for the transistor, the resistor adds the same noise as the transistor once
-$R\simeq\gamma/g_{m1}$. Degeneration is therefore likely to increase the
-noise budget; in current form the added term is $i_n^2=4kT_{\rm K}/R$.
+Each cascode multiplies an output resistance by a factor $g_mr_d$. A single
+stage can reach gains of several thousand.
 
 % ----------------------------------------------------------------------
-\subsection{The stage of the baseline circuit: a folded cascode}
+\subsection{Folded cascode}
 \label{sec:folded}
 %
 \begin{figure}[htbp]\centering
 \includegraphics[height=80mm]{nausicaa_vh_folded.pdf}
-\caption{The single stage of the NAUSICAA amplifier
-(\texttt{csa\_v3}), shared by the baseline circuit and VH1 and simulated in
-Section~\ref{sec:vh1}, with the
-names of the SPICE deck. The PMOS input transistor M1 is biased by the
-current source M2 and drives the node \textsf{med}; the load M3 sinks that
-current; the cascode M4 carries the small current of the output branch from
-\textsf{med} to the output, where the PMOS pair M5, M6 is a cascoded current
-source. Sizes are width/length in \si{\um}; M2 is three devices in
-parallel. Currents and node voltages are those of the operating point.}
+\caption{The single stage of the NAUSICAA amplifier, shared by the
+baseline circuit and VH1 and simulated in Section~\ref{sec:vh1}, with the
+device names used there. The PMOS input transistor M1 is biased by the
+current source M2 and drives the node \textsf{med}. The load M3 sinks that
+current. The cascode M4 carries the small current of the output branch from
+\textsf{med} to the output. The PMOS pair M5, M6 is a cascoded current
+source. Sizes are width/length in \si{\um}, those of the baseline circuit.
+M2 is three devices in parallel. Currents and node voltages are those of the operating point.}
 \label{fig:folded}
 \end{figure}
 %
-The amplifier of the baseline circuit, which Section~\ref{sec:vh1} reuses,
-is a cascode of a different arrangement, drawn in Fig.~\ref{fig:folded}.
+The amplifier of the baseline circuit and of VH1 is a folded cascode, drawn
+in Fig.~\ref{fig:folded}.
 Three things differ from Fig.~\ref{fig:cascode}.
 %
 \begin{itemize}
 \item The input transistor M1 is a PMOS of \SI{220}{\um}/\SI{0.5}{\um}
   carrying \SI{210}{\micro A}, supplied at its source by the NMOS current
-  source M2. There is no degeneration resistor: the transconductance is
-  that of M1, \SI{1.45}{mS} from the input impedance measured in
-  Section~\ref{sec:vh1transfer}.
+  source M2. The transconductance is that of M1, \SI{1.45}{mS}.
 \item The cascode is folded. The drain current of M1 flows down into the
   load M3 (\SI{200}{\um}/\SI{2}{\um}), not up through the cascode. The
   cascode M4 (\SI{2.88}{\um}/\SI{1.44}{\um}) hangs from the same node,
@@ -901,14 +892,16 @@ Three things differ from Fig.~\ref{fig:cascode}.
 %
 The folded arrangement lets the two branches carry very different currents,
 \SI{210}{\micro A} for transconductance and noise, \SI{0.38}{\micro A} for a
-high output impedance, at the price of a second current path whose
-transistors, M2 and M3, inject their drain-current noise into the signal.
-Section~\ref{sec:vh1devices} measures that price and
-Section~\ref{sec:vh1cascode} what the cascode itself does.
+high output impedance. The cost is a second current path. Its transistors,
+M2 and M3, inject their drain-current noise into the signal. VH1 reduces
+this noise by resizing them (Section~\ref{sec:vh1devices}).
 
 % ----------------------------------------------------------------------
-\section{The real amplifier: bandwidth and stability}
+\section{The real amplifier}
 \label{sec:real}
+%
+\subsection{Bandwidth and stability}
+\label{sec:bandwidth}
 %
 A real amplifier has finite bandwidth. The simplest model replaces the ideal
 gain by a single-pole response
@@ -941,8 +934,7 @@ bandwidth by the loop gain. The product
 \end{equation}
 %
 is the gain-bandwidth product and equals the closed-loop bandwidth
-(Fig.~\ref{fig:bode}). The last form holds when $\Cf$ dominates $C_o$ and
-$R$ is absent.
+(Fig.~\ref{fig:bode}). The last form holds when $\Cf$ dominates $C_o$.
 %
 \begin{figure}[htbp]\centering
 \includegraphics[width=.62\linewidth]{nausicaa_vh_bode.pdf}
@@ -950,37 +942,47 @@ $R$ is absent.
 of the charge amplifier, normalised to $|Z_f|$, on logarithmic axes
 ($A=10^4$). The open-loop gain is flat up to $\omega_0$ and falls by a
 factor 10 per decade beyond it, crossing unity at the gain-bandwidth product
-$A\omega_0$. Feedback trades the gain $A$ for bandwidth: the closed-loop
-response is flat up to $(1+A)\omega_0$ and then follows the open-loop
-curve.}
+$A\omega_0$. Feedback trades the gain $A$ for bandwidth. The closed-loop
+response is flat up to $(1+A)\omega_0$ and follows the open-loop curve
+beyond.}
 \label{fig:bode}
 \end{figure} With the pad capacitance included the exact closed-loop pole is
-$g_{m1}/(\CD+\Cf)$: the amplifier responds in a time $(\CD+\Cf)/g_{m1}$,
+$g_{m1}/(\CD+\Cf)$. The amplifier responds in a time $(\CD+\Cf)/g_{m1}$,
 nanoseconds for picofarads and millisiemens.
 
-A design constraint follows from Eq.~\eqref{eq:gbp}. Low
-thermal noise requires a large $g_{m1}$; a high charge gain requires a small
-$\Cf$; the two together give a very large GBP. With $g_{m1}=\SI{1}{mS}$ and
-$\Cf=\SI{20}{fF}$ the ratio is \SI{5e10}{rad/s}. No single-stage amplifier is that fast, so the second pole of the stage, at the cascode nodes, falls inside
-the loop bandwidth and the phase margin is lost. Three remedies exist.
+A design constraint follows from Eq.~\eqref{eq:gbp}. Low thermal noise
+requires a large $g_{m1}$. A high charge gain requires a small $\Cf$.
+Together they give a very large GBP. With $g_{m1}=\SI{1}{mS}$ and
+$\Cf=\SI{20}{fF}$ the ratio is \SI{5e10}{rad/s}. No single-stage amplifier
+is that fast. The second pole of the stage, at the cascode nodes, falls
+inside the loop bandwidth and the phase margin is lost. Three remedies exist.
 %
 \begin{itemize}
-\item The degeneration resistor lowers $G_m$ and with it the GBP, at the
-  noise cost of Section~\ref{sec:cascode}.
+\item A resistor $R$ in the source of M1 (Fig.~\ref{fig:cascode}) lowers
+  $G_m$. The source sits at $iR$, so $i=g_{m1}(v_i-iR)$ and
+  %
+  \begin{equation}
+   i = \frac{g_{m1}}{1+g_{m1}R}\,v_i \equiv G_m\,v_i .
+  \label{eq:Gm}
+  \end{equation}
+  %
+  For $g_{m1}R\gg1$, $G_m\to1/R$. The transconductance is then set by the
+  resistor and not by the operating point of M1. The resistor adds its
+  thermal noise $4kT_{\rm K}R$ in series with the gate-source voltage. This
+  noise appears at the input with its full value. With $e_t^2=4kT_{\rm K}\gamma/g_{m1}$ for
+  the transistor, the resistor doubles the noise once $R\simeq\gamma/g_{m1}$.
 \item A load capacitor $C_L$ at the output lowers $\omega_0$ and sets the
   dominant pole deliberately.
 \item A second voltage-gain stage after the integrator lets $\Cf$ be larger
-  while the overall sensitivity per ion is preserved; the larger $\Cf$ lowers
-  the GBP.
+  at the same sensitivity per ion. The larger $\Cf$ lowers the GBP.
 \end{itemize}
 %
-Each remedy trades bandwidth, which is not needed at frame time scales,
-against noise or complexity. The VH1 readout takes the third route without
-the second stage: the \SIlist{20;30}{fF} of Section~\ref{sec:vh1range} were
-chosen for range, and lower the GBP by the same factor of seven to ten.
+Each remedy trades bandwidth against noise or complexity. Frame time scales
+do not need the bandwidth. VH1 uses a larger $\Cf$ without a second stage:
+the \SI{20}{fF} of Section~\ref{sec:vh1range}, chosen for range, lowers the
+GBP by a factor of seven.
 
-% ----------------------------------------------------------------------
-\section{Pad capacitance and input impedance}
+\subsection{Pad capacitance and input impedance}
 \label{sec:cd}
 %
 Does a pad of \SIrange{1}{5}{pF}, DC coupled to the amplifier, deliver its
@@ -1000,8 +1002,8 @@ Three regimes follow (Fig.~\ref{fig:zin}).
 \includegraphics[width=.62\linewidth]{nausicaa_vh_zin.pdf}
 \caption{Magnitude of the input impedance of Eq.~\eqref{eq:zin} on
 logarithmic axes, for $A=10^4$ and $\CD=400\,\Cf$. Below $\omega_0$ it is
-the Miller capacitance $(1+A)\Cf$; between $\omega_0$ and $(1+A)\omega_0$ it
-is the plateau $1/G_m$; above, the bare $\Cf$. The dashed line is the
+the Miller capacitance $(1+A)\Cf$. Between $\omega_0$ and $(1+A)\omega_0$
+it is the plateau $1/G_m$. Above, it is the bare $\Cf$. The dashed line is the
 impedance of the pad. The pad delivers its charge to the amplifier where its
 impedance lies above $|Z_{\rm in}|$, that is below $\omega=G_m/\CD$.}
 \label{fig:zin}
@@ -1023,487 +1025,121 @@ The pad delivers its charge to the amplifier when its own impedance
 $1/(\omega\CD)$ is much larger than $Z_{\rm in}$ at the frequencies of the
 signal. On the plateau the condition reads $\omega\CD\ll G_m$, that is,
 $\omega\ll G_m/\CD$. For $\CD=\SI{5}{pF}$ and $G_m=\SI{1}{mS}$ the limit is
-\SI{2e8}{rad/s}. Ion signals with \SI{40}{ms} frames are seven orders of
+\SI{2e8}{rad/s}. Ion signals with \SI{20}{ms} frames are six orders of
 magnitude slower. The pad capacitance therefore does not limit charge
 transfer in NAUSICAA. Its effect is on the noise, through
 Eq.~\eqref{eq:qn}, and on the closed-loop bandwidth, through
 $g_{m1}/(\CD+\Cf)$.
 
 % ----------------------------------------------------------------------
-\section{Relation to the baseline NAUSICAA readout}
-\label{sec:nausicaa}
-%
-Table~\ref{tab:compare} sets the reset architecture of
-Section~\ref{sec:swap} beside the amplifier that this repository simulates
-and has calibrated.
-%
-\begin{table}[htbp]\centering\small
-\begin{tabular}{@{}p{34mm}p{58mm}p{58mm}@{}}
-\toprule
- & Baseline NAUSICAA circuit & Reset architecture\\
-\midrule
-Charge removal & Feedback transistor, decay \SI{19.5}{s}, $\Cf=\SI{3}{fF}$ &
-Reset switch; no discharge element; two capacitors of \SI{20}{} or
-\SI{30}{fF}\\
-Reference per frame & Digital difference of consecutive readings; discharge term
-$\tau_f^{-1}\int u\,\dd t$ corrected in reconstruction & Analogue: capacitor
-swap, output referred to $\Vref$\\
-Offset and flicker & Removed by the digital difference & Removed by the swap\\
-Discharge-element noise & Present; measured in SPICE & Absent\\
-Reset noise & None & $kT_{\rm K}C$, cancelled by the common reset\\
-Nonlinearity & Feedback transistor; calibrated nonlinear model with \SI{0.63}{V}
-guard & Linear integrator up to the output range; range set by $\Cf$ and the
-ADC\\
-Conversion & 12 bits every \SI{100}{\micro s}, 50-sample average over \SI{5}{ms}
-& Two 16-bit sigma-delta conversions per frame, each integrating
-\SI{10}{ms} (Section~\ref{sec:vh1result})\\
-Charge per frame & From differences and the discharge correction & From
-differences; total charge read directly\\
-\bottomrule
-\end{tabular}
-\caption{The two readout schemes side by side. The baseline values are those
-of \texttt{itaca\_poo.tex} and \texttt{csa\_design.tex}.}
-\label{tab:compare}
-\end{table}
-%
-
-Three points carry over regardless of which circuit is built.
-%
-\begin{itemize}
-\item The frame difference already used in the NAUSICAA reconstruction is the
-  filter of Eq.~\eqref{eq:cds}. The closed forms of Eq.~\eqref{eq:closed}
-  give the thermal and flicker noise of that reconstruction in terms of
-  $\CD$, $e_t$, $A_f$ and $T$. They are an independent check of the bucket
-  noise covariance computed from the SPICE spectrum in
-  \code{bucket_noise_covariance.jl}.
-\item The discharge-element term of Eq.~\eqref{eq:encR} grows with the frame
-  length and is untouched by the frame difference. Whether it matters for the
-  baseline circuit is decided by the measured noise spectrum of the feedback
-  transistor, which the SPICE model contains. The analytical expression says
-  what to look for: a term proportional to $T$.
-\item The pad capacitance enters the noise as $\CD^2$ and the bandwidth as
-  $\CD/g_{m1}$, and does not limit charge collection. The
-  \SI{1.25}{pF} of the calibrated circuit and the \SIrange{1}{5}{pF} range
-  of the TopMetal pad lie in the same regime.
-\end{itemize}
-%
-If the two-capacitor architecture is adopted, the itrack stage~2 of the
-readout description changes from feedback discharge and digital filtering to
-reset, swap and one conversion per frame, and the calibration must be
-repeated for the new circuit. The nonlinear model and its guard become
-unnecessary; the range limit becomes a reset. Section~\ref{sec:vh1}
-reports a SPICE prototype of the reset architecture built on the baseline
-amplifier.
-
 % ----------------------------------------------------------------------
-% ----------------------------------------------------------------------
-\section{A SPICE prototype of the reset architecture}
+\section{SPICE simulation of VH1}
 \label{sec:vh1}
 %
-The architecture of Section~\ref{sec:swap} was simulated with the amplifier
-of the baseline NAUSICAA circuit, so that the two readouts can be compared
-with the same transistors, the same bias and the same device models. The
-prototype is called VH1; its decks are in \code{LTSpice/designs/VH1} and
-every number in this section is written by the scripts that run them.
+VH1 was simulated in SPICE.
+Its amplifier is the folded cascode of Fig.~\ref{fig:folded} with four
+transistors resized (Section~\ref{sec:vh1devices}). The feedback capacitors
+are \SI{20}{fF}.
 
 % ----------------------------------------------------------------------
-\subsection{The prototype}
+\subsection{The circuit}
 \label{sec:vh1circuit}
 %
 \begin{figure}[htbp]\centering
 \includegraphics[width=.8\linewidth]{nausicaa_vh_vh1.pdf}
-\caption{The VH1 prototype. The amplifier is the folded-cascode stage of
-the baseline circuit, M1 to M6 of Fig.~\ref{fig:folded}; the discharge
-transistor is removed. The two feedback capacitors
-alternate between the output and $V_{\rm REF}$ through the switches
-$\phi_{1,2}$ and $\bar\phi_{1,2}$. The reset switch $\phi_{\rm r}$ closes
-the loop through a level shift of \SI{0.885}{V}, a resistor carrying
-\SI{0.1}{\micro A}.}
+\caption{VH1. The amplifier is the folded-cascode stage of
+Fig.~\ref{fig:folded}, M1 to M6, without the discharge transistor. The two
+feedback capacitors alternate between the output and $V_{\rm REF}$ through
+the switches $\phi_{1,2}$ and $\bar\phi_{1,2}$. The reset switch
+$\phi_{\rm r}$ closes the loop through a level shift of \SI{0.885}{V}, a
+resistor carrying \SI{0.1}{\micro A}.}
 \label{fig:vh1}
 \end{figure}
 %
-Figure~\ref{fig:vh1} shows the circuit.
-%
 \begin{itemize}
-\item The amplifier is M1 to M6 of the frozen \texttt{csa\_v3} release with
-  their sizes and biases, the folded cascode of Fig.~\ref{fig:folded}. The
-  pad capacitance is \SI{1.25}{pF} and the feedback capacitors are
-  \SI{3}{fF}, as in the baseline circuit; Section~\ref{sec:vh1range} raises
-  them to \SIlist{20;30}{fF} once the range is measured on events. The
-  discharge transistor Mf is removed.
-\item The idle capacitor sits at $V_{\rm REF}=\SI{0.886}{V}$, the
-  output level of the baseline circuit, so that the output starts each cycle
-  where it does today.
-\item The reset closes the loop through a level shift. In the baseline
-  circuit the gate of M1 sits at \SI{1.3}{mV} and the output at
-  \SI{0.886}{V}. A plain short of output to input would force the two to be
-  equal, which this amplifier can only satisfy at \SI{56}{mV}, outside its
-  working range. The analysis of Section~\ref{sec:swap} needs the gate held
-  at $\Voff$ with the loop closed and says nothing about the output value
-  during reset, so any closed loop that holds the gate will do. A resistor
-  of \SI{8.85}{M\ohm} carrying \SI{0.1}{\micro A} provides the shift; the
-  current must stay well below the \SI{0.38}{\micro A} of the output stage.
-  With it the output sits at \SI{\vhResetOutV}{V} and the gate at
-  \SI{\vhResetGatemV}{mV} during reset.
-\item The switches are ideal.\footnote{Ideal switches have no charge
-  injection, clock feedthrough or capacitance, and the reset noise $kT_{\rm
-  K}C$ of Section~\ref{sec:swap} is not accessible to a small-signal noise
-  analysis. The simulator's default leakage conductance of \SI{1}{pS} across
-  every open switch would discharge \SI{3}{fF} in \SI{3}{ms}; it is set to
-  \SI{e-18}{S}.}
+\item The pad capacitance is \SI{1.25}{pF}.
+\item The idle capacitor sits at $V_{\rm REF}=\SI{0.886}{V}$. The output
+  works between about \SIlist{0.4;0.95}{V}.
+\item The reset closes the loop through a level shift. The gate of M1 sits
+  near ground and the output at \SI{0.886}{V}. A plain short of output to
+  input would force both to the same voltage, outside the working range of
+  the output. Section~\ref{sec:swap} only needs the gate held at $\Voff$
+  during reset. A resistor of \SI{8.85}{M\ohm} carrying \SI{0.1}{\micro A}
+  provides the shift. This current is well below the \SI{0.38}{\micro A} of
+  the output branch.
+\item The switches are ideal. They have no charge injection, clock
+  feedthrough, capacitance or leakage. The reset noise of Section~\ref{sec:swap} is not
+  simulated.
 \end{itemize}
 
 % ----------------------------------------------------------------------
-\subsection{Transfer function, charge sharing and range}
-\label{sec:vh1transfer}
+\subsection{Resized transistors}
+\label{sec:vh1devices}
+\label{sec:vh1cascode}
 %
-\begin{figure}[htbp]\centering
-\includegraphics[width=\linewidth]{vh1_ac_noise.pdf}
-\caption{Left: open-loop gain of the amplifier, obtained in closed loop as
-$-v_o/v_i$. Right: output noise spectral density of the baseline circuit,
-of VH1 as built and of VH1 with the device changes of
-Section~\ref{sec:vh1devices}.}
-\label{fig:vh1ac}
-\end{figure}
-%
-The open-loop gain (Fig.~\ref{fig:vh1ac}, left) is $A_0=\vhAzero$ with a
-dominant pole at \SI{\vhPolekHz}{kHz} and unity gain at
-\SI{\vhUnityMHz}{MHz}. The closed-loop bandwidth is \SI{\vhClBwkHz}{kHz}
-with \SI{3}{fF} and \SI{\vhClBwThirtyMHz}{MHz} with \SI{30}{fF}, both far
-above anything a \SI{20}{ms} frame needs. The input impedance has the
-plateau of Section~\ref{sec:cd} at \SI{\vhZinOhm}{\ohm}, that is
-$G_m=\SI{\vhGmmS}{mS}$.
-
-The charge sharing of Eq.~\eqref{eq:sharing} is larger than the pad alone
-would give. The input of the amplifier adds \SI{\vhCamp}{pF} to the
-\SI{1.25}{pF} of the pad, \SI{\vhCtot}{pF} in all, against a Miller
-capacitance $(1+A_0)\Cf$ of \SI{22.8}{pF}. The fraction of the charge that
-reaches the feedback capacitor is therefore \vhFraction, and the output
-moves by \SI{\vhGain}{\micro V} per ion instead of
-$e/\Cf=\SI{\vhIdealGain}{\micro V}$. The calibrated \SI{40.2}{\micro V} per
-ion of the baseline circuit has the same origin. The added capacitance grows
-faster than linearly with the width of M1 and also with the width of the
-cascode M4, so it is a Miller term through the cascode node rather than the
-gate oxide of M1 alone (Section~\ref{sec:vh1cascode}).
-
-\begin{figure}[htbp]\centering
-\includegraphics[width=\linewidth]{vh1_transients.pdf}
-\caption{Left: reset at \SI{1}{ms}, then 100 ions during frame 1, 200
-during frame 2 and none during frame 3. Right: 2000 ions in each of six
-frames; the gate node stays at its bias while the output accumulates.}
-\label{fig:vh1tran}
-\end{figure}
-%
-The transients (Fig.~\ref{fig:vh1tran}) confirm the charge bookkeeping of
-Section~\ref{sec:swap}.
+In the baseline stage the current source M2 contributes \SI{47}{\percent}
+of the noise variance and the load M3 \SI{15}{\percent}. The input
+transistor M1 contributes \SI{6}{\percent}. M2 and M3 inject their
+drain-current noise into the signal path, and their contribution grows with
+their transconductance. VH1 changes four transistors.
 %
 \begin{itemize}
-\item The output drops by \SI{\vhDropOne}{mV} after frame 1 and
-  \SI{\vhDropTwo}{mV} after frame 2, the same \SI{\vhGain}{\micro V} per ion
-  in both, and holds \SI{\vhDropThree}{mV} through frame 3: the frame
-  charge is the difference of two consecutive readings, Eq.~\eqref{eq:vo2}.
-\item An offset of \SI{50}{mV} inserted at the input changes none of these
-  numbers, to the last digit printed. With $V_{\rm REF}=\SI{1.0}{V}$ the
-  first frame is distorted: the working window of this output stage is
-  about \SIrange{0.4}{0.95}{V}.
-\item With 2000 ions per frame the output reaches \SI{\vhRangeOutV}{V}
-  after 12\,000 ions, a drop of \SI{\vhRangeDropV}{V}, with the gain
-  per ion lower by \SI{\vhRangeDev}{\percent} at the end. There is no
-  discharge, no guard and no nonlinear model to calibrate; the limit is the
-  swing of the output stage.
+\item \textbf{M2}, from \SIrange{0.5}{2}{\um} long. A longer device has a
+  lower transconductance at the same current.
+\item \textbf{M3}, from \SIrange{2}{4}{\um} long, for the same reason. A
+  longer load needs more drain voltage. With \SI{210}{\micro A} through
+  \SI{200}{\um} of width it needs about \SI{0.17}{V} at \SI{4}{\um}, from
+  $V_{\rm ov}=\sqrt{2I_DL/(\mu C_{\rm ox}W)}$ with
+  $\mu C_{\rm ox}\simeq\SI{300}{\micro A/V^2}$.
+\item \textbf{M4}, the cascode, from \SIrange{2.88}{23}{\um} wide. A wider
+  cascode needs less gate-source voltage. With its gate fixed, the node
+  \textsf{med}, the drain of M3, rises from \SIrange{0.18}{0.25}{V}. M3
+  stays in saturation and the open-loop gain is restored.
+\item \textbf{M1}, from \SIrange{220}{110}{\um} wide. The capacitance the
+  amplifier adds at its input falls, at equal noise. The optimum is the
+  usual one: gate capacitance near the pad capacitance.
 \end{itemize}
+
+% ----------------------------------------------------------------------
+\subsection{Gain and charge sharing}
+\label{sec:vh1transfer}
+%
+The open-loop gain is $A_0=\vhImpAzero$. The input of the amplifier adds
+\SI{2.6}{pF} to the \SI{1.25}{pF} of the pad. This capacitance is a Miller
+term: the gate-drain capacitance of M1 multiplied by the voltage gain from
+the gate of M1 to \textsf{med} (Section~\ref{sec:csa}). With
+$\Cf=\SI{20}{fF}$, Eq.~\eqref{eq:sharing} gives a fraction 0.980 of the
+charge on the feedback capacitor. The output moves by \SI{7.85}{\micro V}
+per ion, against $e/\Cf=\SI{8.01}{\micro V}$. From $V_{\rm REF}$ to the
+\SI{0.4}{V} edge of the output window the range is 61\,900 ions.
+
+Transient simulations confirm Eqs.~\eqref{eq:vo1} and~\eqref{eq:vo2}. The
+charge of a frame is the difference of two consecutive readings. An offset
+of \SI{50}{mV} at the input changes none of the readings.
 
 % ----------------------------------------------------------------------
 \subsection{Noise}
 \label{sec:vh1noise}
-%
-The output noise spectra (Fig.~\ref{fig:vh1ac}, right) are identical above
-\SI{10}{Hz}, where the transistors of the shared amplifier dominate. Below
-it the baseline circuit rises as $1/f^2$, to \SI{1}{V/\sqrt{Hz}} at
-\SI{0.1}{mHz}: the current noise of the discharge transistor integrated by
-$\Cf$, the resistor term of Section~\ref{sec:gated}. In VH1 that term is
-absent and the spectrum flattens.
-
-Table~\ref{tab:vh1enc} gives the ENC obtained by applying the same
-weighting to both spectra, for \SI{20}{ms} frames.
-%
-\begin{table}[htbp]\centering
-\caption{ENC in ions for \SI{20}{ms} frames, from the simulated output
-noise spectra and the measured gain per ion of each circuit. The first row
-is the frame difference of samples taken at the frame boundaries; the
-second averages \SI{5}{ms} around each boundary first, as the baseline
-reconstruction does; the third averages over the whole frame, the
-weighting of Eq.~\eqref{eq:total}.}
-\begin{tabular}{lccc}
-\toprule
-Weighting & Baseline circuit & VH1 as built & VH1, device changes\\
-\midrule
-Frame difference of point samples & \vhEncPresPoint & \vhEncBasePoint & \\
-Frame difference of \SI{5}{ms} averages & \vhEncPresFive & \vhEncBaseFive & \vhEncImpFive\\
-Frame difference of \SI{20}{ms} averages & \vhEncPresFull & \vhEncBaseFull & \vhEncImpFull\\
-\bottomrule
-\end{tabular}
-\label{tab:vh1enc}
-\end{table}
-%
-Two checks anchor these numbers. The \SI{5}{ms} weighting applied to the
-baseline circuit reproduces the 50.2 ions of its calibration. And the
-difference between the first two columns matches the \SI{26}{\percent} of
-the noise variance that the calibration attributed to the discharge
-transistor. Removing it is worth 10 ions at \SI{20}{ms}; the remainder is
-the amplifier itself.
-
-% ----------------------------------------------------------------------
-\subsection{Device changes}
-\label{sec:vh1devices}
-%
-The noise budget of the baseline circuit assigns \SI{47}{\percent} of the
-variance to the current source M2 and \SI{15}{\percent} to the load M3,
-against \SI{6}{\percent} for the input transistor M1. Both inject their
-drain-current noise into the signal path, so their contribution scales with
-their transconductance. Table~\ref{tab:vh1sweeps} reports single-device
-changes on VH1, each re-biased with the loop closed: the gate of M3 is
-tuned to keep the M1 current at \SI{210}{\micro A} and the gate of M2 to
-keep the output at \SI{0.886}{V}.
-%
-\begin{table}[htbp]\centering
-\caption{Device changes on VH1. $A_0$ is the open-loop gain, $C_{\rm amp}$
-the capacitance the amplifier adds at its input, and the fraction is the
-share of the charge that reaches the feedback capacitor. ENC in ions for
-\SI{20}{ms} frames with \SI{5}{ms} and full-frame averaging.}
-\footnotesize
-\begin{tabular}{lcccccrr}
-\toprule
-Variant & $V_{\rm nmos}$ (V) & $V_{\rm nload}$ (V) & $A_0$ & $C_{\rm amp}$ (pF) & Fraction & \SI{5}{ms} & \SI{20}{ms}\\
-\midrule
-\input{generated/vh1_sweeps}
-\end{tabular}
-\label{tab:vh1sweeps}
-\end{table}
-%
-\begin{itemize}
-\item \textbf{M2.} Lengthening the current source from \SIrange{0.5}{2}{\um}
-  lowers its transconductance at the same current and takes the ENC from
-  \vhEncBaseFive{} to 34 ions, the largest single step. At \SI{4}{\um} the
-  gate bias approaches the supply and the open-loop gain falls; the benefit
-  is lost.
-\item \textbf{M3.} The load helps only to \SI{4}{\um}. A longer M3 needs
-  more drain voltage than the \SI{0.18}{V} available at the cascode node
-  and leaves saturation, which collapses $A_0$. Section~\ref{sec:vh1cascode}
-  gives the headroom arithmetic.
-\item \textbf{M1.} Halving the input transistor to \SI{110}{\um} cuts the
-  capacitance it adds from \SI{\vhCamp}{pF} to \SI{1.9}{pF} at equal ENC.
-  At \SI{55}{\um} the loss of transconductance costs more than the
-  capacitance saves. The optimum is the usual one: gate capacitance near
-  the pad capacitance.
-\item \textbf{M4.} A wider cascode does not reduce the input capacitance;
-  it raises it, and with it the open-loop gain. Alone it is neutral; in
-  combination it matters. Section~\ref{sec:vh1cascode} is devoted to it.
-\end{itemize}
-%
-The combination of the four changes gives \vhEncImpFive{} ions with
-\SI{5}{ms} averaging and \vhEncImpFull{} with full-frame averaging, against
-\vhEncPresFive{} and \vhEncPresFull{} for the baseline circuit. The
-practical reset of Section~\ref{sec:vh1circuit} was verified on this
-combined circuit: \SI{\vhResetGain}{\micro V} per ion from the frame
-difference.
-
-% ----------------------------------------------------------------------
-\subsection{The cascode}
-\label{sec:vh1cascode}
-%
-The cascode M4 of Fig.~\ref{fig:folded} was varied in width from
-\SIrange{2.88}{46}{\um}, at its present length and gate bias, with the
-current of the output branch fixed at \SI{0.38}{\micro A} by M6 (the M4
-rows of Table~\ref{tab:vh1sweeps}). Four observations describe what it
-does in this stage.
-%
-\begin{itemize}
-\item \textbf{The node \textsf{med}.} A wider M4 needs less gate-source
-  voltage for the same current, so with its gate fixed the node
-  \textsf{med} rises: from \SI{0.184}{V} at \SI{2.88}{\um} to
-  \SI{0.207}{}, \SI{0.229}{}, \SI{0.251}{} and \SI{0.273}{V} at each
-  doubling of the width, \SI{22}{mV} per doubling. This is the
-  weak-inversion slope $nV_T\ln2$ with $n\simeq1.2$ and confirms that M4
-  operates there. The node voltage is the drain voltage of M3, so the
-  cascode width sets how deep in saturation the load sits.
-\item \textbf{Gain.} The open-loop gain rises from \vhAzero{} to
-  \SI{19745}{} over the sweep, a factor \SI{2.6}{}. With more drain
-  voltage the output resistance of M3 grows, less of the signal current
-  of M1 is lost in it and the voltage gain from the gate of M1 to
-  \textsf{med} grows with the share steered into the output branch.
-\item \textbf{Input capacitance.} The capacitance added by the amplifier
-  rises in step, from \SI{\vhCamp}{pF} to \SI{10.3}{pF}. The ratio of
-  open-loop gain to added capacitance stays between \SI{1750}{} and
-  \SI{1920}{} per \si{pF} across the five widths. Both quantities are
-  proportional to the voltage gain from the gate of M1 to \textsf{med}:
-  the first because the stage gain is that gain times the gain of the
-  cascode from \textsf{med} to the output, the second because the
-  gate-drain capacitance of M1 is multiplied by it, the Miller effect of
-  Section~\ref{sec:csa} applied inside the amplifier. The same ratio holds
-  across the M2 sweep, \SIrange{1670}{1750}{} per \si{pF}, and breaks only
-  when M1 itself is resized, since then the gate-drain capacitance changes
-  as well.
-\item \textbf{Noise.} The ENC does not move: \SIrange{27.0}{27.1}{} ions
-  with full-frame averaging at every width. The cascode carries
-  \SI{0.38}{\micro A} and adds no noise of consequence; the gain it brings
-  raises signal and noise together at the output, and the charge fraction
-  it recovers, \SIrange{0.80}{0.84}{}, is worth a few percent.
-\end{itemize}
-%
-The headroom of the load follows from the first observation. With
-\SI{210}{\micro A} through \SI{200}{\um} of width, M3 needs a drain voltage
-of about \SI{0.12}{V} at \SI{2}{\um} length, \SI{0.17}{V} at \SI{4}{\um}
-and \SI{0.24}{V} at \SI{8}{\um}, from the square-law estimate
-$V_{\rm ov}=\sqrt{2I_DL/(\mu C_{\rm ox}W)}$ with the usual
-\SI{300}{\micro A/V^2} of a \SI{180}{nm} NMOS. Against the \SI{0.18}{V}
-that the \SI{2.88}{\um} cascode allows, this is why the M3 sweep of
-Section~\ref{sec:vh1devices} helps at \SI{4}{\um} and collapses at
-\SI{8}{\um}: M3 leaves saturation, its output resistance falls and the
-gain with it.
-
-Alone, the cascode is therefore neutral. In the combined circuit it is
-not. The longer M2 and M3 and the narrower M1 bring the open-loop gain to
-\SI{2379}{} and the charge fraction to \SI{0.77}{}, with an ENC of
-\SI{30.3}{} and \SI{21.0}{} ions; widening M4 to \SI{23}{\um} lifts
-\textsf{med} to \SI{0.25}{V}, restores $A_0=\vhImpAzero$ and a fraction of
-\vhImpFraction, and the ENC becomes \vhEncImpFive{} and \vhEncImpFull{}.
-With \SI{3}{fF} the cascode width is what makes the device changes pay in
-full.
-
-With the production capacitors the gain matters less.
-Eq.~\eqref{eq:sharing} with the \SI{0.90}{pF} that the combined circuit
-adds to the pad gives a charge fraction of \SI{0.96}{} at \SI{20}{fF} and
-\SI{0.97}{} at \SI{30}{fF} even with $A_0=2379$, against \SI{0.98}{} and
-\SI{0.99}{} with the wide cascode: the larger capacitor relaxes the gain
-requirement by itself. The noise spectra of the production cards were
-simulated with the \SI{23}{\um} cascode; a run without it at
-\SIlist{20;30}{fF} was not made.
-
-The cascode bias was then varied on the combined circuit together with the
-length of M3 (Table~\ref{tab:vh1casc}). Every variant is re-tuned with the
-loop closed as before. The output window is measured by lowering the level
-shift of the closed reset loop step by step, which moves the output down at
-a fixed gate voltage as accumulated charge does, and reading the
-small-signal gain and charge fraction at each level.
-%
-\begin{table}[htbp]\centering
-\caption{Cascode gate bias and load length on the combined circuit (M1
-\SI{110}{\um}, M2 \SI{2}{\um}, M4 \SI{23}{\um}). ENC in ions for
-\SI{20}{ms} frames at \SI{3}{fF}, with \SI{5}{ms} and full-frame averaging.
-The last column is the output level at which the gain per ion with
-\SI{20}{fF} has fallen by \SI{2}{\percent}, the lower edge of the output
-window; the upper edge does not move.}
-\footnotesize
-\begin{tabular}{cccccccc}
-\toprule
-M3 length & Gate of M4 & \textsf{med} & $A_0$ & $C_{\rm amp}$ (pF) & \SI{5}{ms} & \SI{20}{ms} & Window edge, \SI{20}{fF}\\
-\midrule
-\SI{4}{\um} & \SI{0.66}{V} & \SI{0.25}{V} & 9268 & 2.6 & 28.3 & 19.7 & \SI{0.40}{V}\\
-\SI{8}{\um} & \SI{0.66}{V} & \SI{0.25}{V} & 3864 & 1.3 & 26.1 & 18.2 & \\
-\SI{4}{\um} & \SI{0.76}{V} & \SI{0.33}{V} & 18020 & 4.9 & 28.6 & 19.8 & \\
-\SI{8}{\um} & \SI{0.76}{V} & \SI{0.33}{V} & 14016 & 3.9 & 26.1 & 18.2 & \SI{0.47}{V}\\
-\SI{16}{\um} & \SI{0.76}{V} & \SI{0.33}{V} & 4680 & 1.5 & 25.3 & 17.7 & \\
-\SI{8}{\um} & \SI{0.86}{V} & \SI{0.41}{V} & 23293 & 6.3 & 26.1 & 18.2 & \SI{0.55}{V}\\
-\SI{16}{\um} & \SI{0.86}{V} & \SI{0.41}{V} & 15083 & 4.2 & 25.2 & 17.6 & \\
-\bottomrule
-\end{tabular}
-\label{tab:vh1casc}
-\end{table}
-%
-\begin{itemize}
-\item \textbf{The longer load works at the present bias.} With
-  \textsf{med} at \SI{0.25}{V}, M3 at \SI{8}{\um} stays in saturation: the
-  open-loop gain falls to \SI{3864}{} but the ENC improves from
-  \vhEncImpFive{} and \vhEncImpFull{} to \SI{26.1}{} and \SI{18.2}{} ions,
-  \SI{8}{\percent}. At \SI{20}{fF} the lower gain costs \SI{1}{\percent} of
-  charge fraction, \SI{0.968}{} instead of \SI{0.980}{}.
-\item \textbf{Raising the bias restores the gain, not the noise.} With the
-  gate of M4 at \SI{0.76}{V}, \textsf{med} rises to \SI{0.33}{V}, the
-  \SI{8}{\um} load recovers $A_0=\SI{14016}{}$ and the ENC is the same
-  \SI{26.1}{} and \SI{18.2}{}. The noise of M3 is set by its
-  transconductance, which the bias does not change; the bias only decides
-  whether the load is in saturation.
-\item \textbf{A \SI{16}{\um} load needs the raised bias and gives little
-  more.} At \SI{0.76}{V} the ENC is \SI{25.3}{} and \SI{17.7}{} ions,
-  \SI{3}{\percent} below the \SI{8}{\um} load; at \SI{0.86}{V} the same.
-  The load has become a minor noise source; what remains is the input
-  transistor and the current source M2.
-\item \textbf{Each \SI{0.1}{V} of bias costs \SI{0.07}{V} of window.} The
-  lower edge of the output window, where the gain per ion at \SI{20}{fF}
-  has fallen by \SI{2}{\percent}, is \SI{0.40}{V} at the present bias,
-  \SI{0.47}{V} at \SI{0.76}{V} and \SI{0.55}{V} at \SI{0.86}{V}. The same
-  scan shows that the \SI{0.4}{V} edge of the production cards is exactly
-  at the \SI{2}{\percent} mark with \SI{20}{fF} (\SI{1.4}{\percent} with
-  \SI{30}{fF}) and that at \SI{0.45}{V} the loss is below
-  \SI{1}{\percent}. At \SI{3}{fF} the same edge would cost
-  \SI{12}{\percent}: the larger capacitor is what makes the window usable
-  to its edge.
-\end{itemize}
-%
-At \SI{3}{fF} the \SI{8}{\um} load at the present cascode bias is the
-natural choice: \SI{8}{\percent} less noise, no change to the window or to
-the bias network. The \SI{16}{\um} load with the gate of M4 at \SI{0.76}{V}
-buys another \SI{3}{\percent} for \SI{0.07}{V} of window, \SI{9000}{} ions
-of range at \SI{20}{fF}, which still leaves three times the busiest pad of
-Table~\ref{tab:vh1pads}.
-
-With the production capacitors the gain shrinks. Table~\ref{tab:vh1cascf}
-gives the \SI{8}{\um} load circuit, biases as tuned at \SI{3}{fF}, at
-\SIlist{20;30}{fF}, and the noise per \SI{20}{ms} bucket after the
-reconstruction of Section~\ref{sec:vh1result} beside the production cards.
-%
-\begin{table}[htbp]\centering\footnotesize
-\begin{tabular}{llcccccc}
-\toprule
-Load & $C_f$ & $A_0$ & fraction & \si{\micro V}/ion & ENC & per bucket & range (ions) \\
-\midrule
-\SI{4}{\um} (production) & \SI{20}{fF} & 9269 & 0.980 & 7.85 & 19.7 & 32.8 & 61\,900 \\
-\SI{8}{\um} & \SI{20}{fF} & 3864 & 0.968 & 7.76 & 18.4 & 30.8 & 62\,700 \\
-\SI{4}{\um} (production) & \SI{30}{fF} & 9269 & 0.986 & 5.27 & 19.7 & 33.2 & 92\,300 \\
-\SI{8}{\um} & \SI{30}{fF} & 3864 & 0.979 & 5.23 & 18.5 & 31.3 & 93\,000 \\
-\bottomrule
-\end{tabular}
-\caption{The longer load with the production feedback capacitors.
-Open-loop gain, charge fraction and gain per ion from the AC deck; ENC in
-ions for the frame difference of \SI{20}{ms} averages; noise per bucket for
-a quiet pad with two \SI{10}{ms} conversions per frame; range from the
-reference level to the \SI{0.4}{V} window edge. Decks and spectra in
-\texttt{LTSpice/designs/VH1/cascode\_bias} and
-\texttt{results/ltspice/design/VH1/cascode\_bias}
-(\texttt{cf\_scan\_L3\_8u\_casc0.66.json}).}
-\label{tab:vh1cascf}
-\end{table}
-%
-The \SI{8}{\percent} at \SI{3}{fF} becomes \SI{6}{\percent} per bucket at
-\SI{20}{fF}: the longer load works by halving the amplifier's input
-capacitance, and with \SI{20}{fF} of feedback the input capacitance already
-costs only the \SIrange{2}{3}{\percent} of charge left on the pad, so the
-capacitor change took most of what the device change had to give. The lower
-open-loop gain also softens the window edge: at \SI{0.40}{V} the fraction
-has fallen \SI{3.4}{\percent}, against \SI{2}{\percent} for the production
-circuit. For a noise-limited ion energy resolution the \SI{6}{\percent}
-would move the \SI{23}{keV} of Section~\ref{sec:vh1result} to about
-\SI{21.6}{keV}. The production cards keep the \SI{4}{\um} circuit; the
-cards of the \SI{8}{\um} circuit,
-\code{config/specs/response/ion_csa/vh1_L3_8u_cf20f.toml} and
-\code{vh1_L3_8u_cf30f.toml}, are kept as the documented alternative. What
-would lower the noise further is not in the amplifier: the unmixing factor
-of Section~\ref{sec:vh1result} belongs to the frame timing, and the ENC of
-the frame difference scales with the pad capacitance, \SI{1.25}{pF}, which
-now matches the amplifier's own.
-
-% ----------------------------------------------------------------------
-\subsection{Frame length}
 \label{sec:vh1frame}
 %
-Table~\ref{tab:vh1buckets} evaluates the same spectra for frames of
-\SIlist{10;20;40;80}{ms}.
+\begin{figure}[htbp]\centering
+\includegraphics[width=.6\linewidth]{vh1_ac_noise.pdf}
+\caption{Output noise spectral density of the baseline circuit and of VH1,
+referred to the input in ions.}
+\label{fig:vh1ac}
+\end{figure}
+%
+The two spectra (Fig.~\ref{fig:vh1ac}) have the same shape above
+\SI{10}{Hz}. Below, the baseline circuit rises as $1/f^2$. This is the
+current noise of the discharge transistor integrated by $\Cf$, the resistor
+term of Section~\ref{sec:gated}. VH1 has no such term and its spectrum flattens.
+Above \SI{10}{Hz} VH1 is lower because of the resized transistors.
 %
 \begin{table}[htbp]\centering
 \caption{ENC in ions against frame length, from the simulated spectra.
-Left: full-frame averaging before the frame difference. Right: \SI{5}{ms}
-averages at the frame boundaries.}
+Left: full-frame averaging before the frame difference, the weighting of
+Eq.~\eqref{eq:total}. Right: \SI{5}{ms} averages at the frame boundaries.}
+\small
 \begin{tabular}{lcccccccc}
 \toprule
 & \multicolumn{4}{c}{Full-frame averaging} & \multicolumn{4}{c}{\SI{5}{ms} averages}\\
@@ -1512,226 +1148,184 @@ Circuit & \SI{10}{ms} & \SI{20}{ms} & \SI{40}{ms} & \SI{80}{ms} & \SI{10}{ms} & 
 \midrule
 \input{generated/vh1_buckets}
 \end{tabular}
+\label{tab:vh1enc}
 \label{tab:vh1buckets}
 \end{table}
 %
-With full-frame averaging the ENC of VH1 does not depend on the frame
-length. This is Eq.~\eqref{eq:closed}: the thermal term falls as $1/T$ and
-is negligible already at \SI{10}{ms}, the flicker term is a constant, and
-the resistor term that grows with $T$ is absent. The baseline circuit has
-that term and gets worse with longer frames. With brief samples at the
-boundaries every circuit gets worse with $T$, because a wider spacing lets
-more low-frequency noise into the difference; the gain from long frames is
-conditional on integrating over them, which a sigma-delta converter does
-by construction.
-
-The frame length is therefore free as far as the electronics are
-concerned, from \SI{10}{ms} upwards. It is set by the tracking: the Z
-resolution of the ion track is about \SI{1}{mm}, three times that is
-\SI{3}{mm}, and \SI{3}{mm} of drift is \SI{20}{ms}. Longer frames buy signal
-per frame at the price of Z resolution; shorter ones buy Z resolution at the
-price of conversions and of a larger correction for the current pulse that
-straddles frame boundaries.
+Table~\ref{tab:vh1enc} gives the ENC. At \SI{20}{ms} with full-frame
+averaging it is \vhEncImpFull{} ions for VH1 and \vhEncPresFull{} for the
+baseline circuit.
+%
+\begin{itemize}
+\item The ENC of VH1 does not depend on the frame length. As in
+  Eq.~\eqref{eq:closed}, the thermal term falls as $1/T$, the flicker term
+  is a constant, and there is no resistor term.
+\item The baseline circuit has the resistor term and gets worse with longer
+  frames.
+\item With \SI{5}{ms} averages both circuits get worse with $T$. A wider
+  spacing lets more low-frequency noise into the difference. Long frames
+  help only with a converter that integrates over the frame, such as a
+  sigma-delta converter.
+\end{itemize}
+%
+The frame length is therefore free for the electronics, from \SI{10}{ms}
+upwards. The tracking sets it. Longer frames give more signal per frame and
+worse resolution along the drift. Shorter frames give better resolution.
+They need more conversions and a larger correction for the current pulse
+that straddles frame boundaries.
 
 % ----------------------------------------------------------------------
-\subsection{What remains open}
+\subsection{Pending items}
 \label{sec:vh1open}
 %
 \begin{itemize}
 \item Switch charge injection, clock feedthrough and the reset noise are
-  not in the simulation; they need transistor switches and a transient
+  not in the simulation. They need transistor switches and a transient
   noise study.
-\item The last row of Table~\ref{tab:vh1enc} requires a converter that
-  integrates over the frame. A converter that samples briefly at the swap
-  realises the first row instead.
-\item The range of \SI{3}{fF}, about \SI{10000}{} ions per pad, is too
-  small for the busiest pads of a bb0nu event. Section~\ref{sec:vh1range}
-  measured the need on events and settled the capacitor at \SI{20}{fF} for
-  \SI{3}{mm} pitch and \SI{30}{fF} for \SI{4}{mm}.
+\item The full-frame averaging of Table~\ref{tab:vh1enc} requires a
+  converter that integrates over the frame.
 \end{itemize}
 
 % ----------------------------------------------------------------------
 \section{Simulation of the VH1 readout}
 \label{sec:vh1sim}
 %
-The VH1 readout is implemented in the ITACA simulation chain; complete
-events are processed with it and were compared with the baseline chain pad
-by pad. The code
-is \code{src/vh1/VH1Readout.jl}; it reuses the current, noise, converter and
-least-squares pieces of the existing modules without modifying them. This
-section explains what is simulated, how the noise is generated, how the ion
-counts are recovered, and what noise the recovered counts carry.
+The readout simulation starts from the ions collected on each pad. It
+produces converter readings with the noise of the SPICE spectrum. The ion
+counts are then recovered from the readings.
 
 % ----------------------------------------------------------------------
-\subsection{From ions to readings}
+\subsection{Readings}
 \label{sec:vh1signal}
 %
-The input of the simulation is the output of the detector response: for
-every pad, the number of ions collected in each \SI{20}{ms} bucket. The
-readout turns these counts into converter readings in five steps.
+The input is the number of ions collected on each pad in each \SI{20}{ms}
+time bin, one bin per frame.
 %
 \begin{itemize}
-\item \textbf{Single-ion current.} An ion that reaches the pad induces a
-  current while it crosses the last \SI{5}{mm} in front of it, at \SI{3}{m/s},
-  over \SI{1.67}{ms}. The current is $e$ times the time derivative of the
+\item \textbf{Single-ion current.} An ion induces a current on the pad while
+  it crosses the last \SI{5}{mm} in front of it, at \SI{3}{m/s}, over
+  \SI{1.67}{ms}. The current is $e$ times the time derivative of the
   weighting potential of a central \SI{0.5}{mm} pad in a grounded plane. Its
-  integral is $e\,[1-\phi_w(g)]=0.9984\,e$, the charge induced over the finite
-  path; the missing fraction was induced earlier, on other electrodes, and
-  is not restored. This prescription is the one of the baseline calibration.
-\item \textbf{Arrival within a bucket.} Ions of one bucket are taken to
-  arrive uniformly during it. The single-ion current is therefore averaged
-  over one bucket length, giving a pulse that rises over \SI{1.67}{ms},
-  stays flat for most of the bucket, and falls over \SI{1.67}{ms} after it.
-  The pad current is the sum of these pulses, one per bucket, scaled by
-  the counts; it is a piecewise-linear function of time.
-\item \textbf{Cumulative charge and output.} The charge on the feedback
-  capacitor is the integral of the pad current from the reset. The output is
+  integral is $e\,[1-\phi_w(g)]=0.9984\,e$, the charge induced over the
+  finite path. The missing fraction was induced earlier, on other
+  electrodes.
+\item \textbf{Arrival within a bin.} The ions of one bin arrive uniformly
+  during it. The pulse of one bin rises over \SI{1.67}{ms}, stays flat for
+  most of the bin, and falls over \SI{1.67}{ms} after it. The pad current
+  is the sum of these pulses, scaled by the counts.
+\item \textbf{Output.} The charge on the feedback capacitor is the integral
+  of the pad current from the reset, and
   \[
    v_o(t) = V_{\rm REF} - g\,\frac{Q(t)}{e},
-   \qquad g = f\,\frac{e}{\Cf},
+   \qquad g = f\,\frac{e}{\Cf}=\SI{7.85}{\micro V},
   \]
-  with $f$ the charge fraction of Section~\ref{sec:vh1transfer}:
-  \SI{46.9}{\micro V} per ion with \SI{3}{fF}, \SI{7.85}{\micro V} with the
-  \SI{20}{fF} of the \SI{3}{mm} card and \SI{5.27}{\micro V} with the
-  \SI{30}{fF} of the \SI{4}{mm} card (Table~\ref{tab:vh1cf}). There is no
-  discharge term. The output is linear while it stays
-  between \SI{0.4}{} and \SI{0.95}{V}; a pad whose noiseless output leaves
-  this window is flagged and not reconstructed.
-\item \textbf{Frames and readings.} Frames of \SI{20}{ms} start one frame
-  before the earliest induced current of the first bucket, so that the first
-  frame carries no signal and serves as the reference. Each frame is read
-  twice: the converter integrates the output over two contiguous
-  \SI{10}{ms} windows and delivers one value per window. In the simulation a
-  reading is the mean of $v_o$ at the midpoints of \SI{100}{\micro s} cells
-  inside its window. The reference reading is the last reading of the
-  reference frame.
-\item \textbf{Converter.} Each reading is quantised to 16 bits over the
-  converter span: \SI{1.8}{V} for the \SI{3}{fF} card, a step of
-  \SI{27}{\micro V} or half an ion; \SIrange{0.3}{1.0}{V} for the
-  production cards, a step of \SI{10.7}{\micro V}, \SI{1.4}{} ions at
-  \SI{20}{fF} and \SI{2.0}{} at \SI{30}{fF}. Codes at either end of the
-  range invalidate the pad.
+  with $f$ the charge fraction of Section~\ref{sec:vh1transfer}. There is no
+  discharge term. A pad whose noiseless output leaves the window
+  \SIrange{0.4}{0.95}{V} is flagged and not reconstructed.
+\item \textbf{Frames and readings.} The first frame starts one frame before
+  the earliest induced current. It carries no signal and is the reference.
+  Each frame is read twice. The converter integrates the output over two
+  contiguous \SI{10}{ms} windows. The reference reading is the last reading
+  of the reference frame.
+\item \textbf{Converter.} Each reading is quantised to 16 bits over
+  \SIrange{0.3}{1.0}{V}. The step is \SI{10.7}{\micro V}, 1.4 ions. Codes at
+  either end of the range invalidate the pad.
 \end{itemize}
 
 % ----------------------------------------------------------------------
-\subsection{How the noise is generated}
+\subsection{Noise generation}
 \label{sec:vh1noisegen}
 %
-The noise of the readout is not computed from the formulas of
-Sections~\ref{sec:noise} to~\ref{sec:total}; it is drawn from the SPICE
-spectrum of the circuit, so that every noise source of the transistor model
-enters with its actual shape. The construction goes from a spectrum to
-random time series in four steps, each of which answers one question.
+The noise is drawn from the SPICE spectrum of the circuit. Every noise
+source of the transistor model enters with its actual shape.
 
-\paragraph{What does the spectrum say?} SPICE gives the one-sided spectral
-density of the output voltage noise, $S(f)$ in \si{V^2/Hz}, at frequencies
-from \SI{0.1}{mHz} to \SI{1}{MHz} (Fig.~\ref{fig:vh1ac}, right). Its meaning
-is the one of Section~\ref{sec:noise}: the mean square of the output noise in
-a band $\dd f$ is $S(f)\,\dd f$, and the total mean square is the integral of
-$S$ over all frequencies.
+\paragraph{The spectrum.} SPICE gives the one-sided spectral density of the
+output voltage noise, $S(f)$ in \si{V^2/Hz}, from \SI{0.1}{mHz} to
+\SI{1}{MHz} (Fig.~\ref{fig:vh1ac}). The mean square of the output noise in a
+band $\dd f$ is $S(f)\,\dd f$.
 
-\paragraph{From the spectrum to correlations in time.} The simulation needs
-noise values at discrete times, every $\Delta t=\SI{100}{\micro s}$. Two
-values a time $\tau$ apart are correlated, and their correlation is fixed
-by the spectrum: the covariance at lag $\tau$ is
+\paragraph{Time correlations.} The simulation needs
+noise values every $\Delta t=\SI{100}{\micro s}$. The covariance at lag
+$\tau$ is fixed by the spectrum, the Wiener--Khinchin relation:
 \[
- C(\tau)=\langle n(t)\,n(t+\tau)\rangle=\int_0^\infty S(f)\cos(2\pi f\tau)\,\dd f ,
+ C(\tau)=\langle n(t)\,n(t+\tau)\rangle=\int_0^\infty S(f)\cos(2\pi f\tau)\,\dd f .
 \]
-the Wiener--Khinchin relation. At $\tau=0$ it is the total mean square;
-at large $\tau$ it decays as the fast components average out, while the
-slow components, flicker noise, keep distant samples correlated. The
-spectrum is tabulated at discrete frequencies, so the integral is done piece
-by piece: between two tabulated frequencies the density is interpolated as a
-power law, which it follows closely on a logarithmic grid, and the integral
-of each piece is taken analytically.
+At $\tau=0$ it is the total mean square. At large $\tau$ the fast
+components average out, and the slow ones, flicker noise, keep distant
+samples correlated. Between two tabulated frequencies the density is
+interpolated as a power law, and each piece of the integral is taken
+analytically.
 
-\paragraph{Sampling folds the high frequencies.} A series sampled every
-$\Delta t$ cannot distinguish a frequency $f$ from $f_s-f$, where
-$f_s=1/\Delta t=\SI{10}{kHz}$ is the sampling rate. Noise above the Nyquist
-frequency $f_s/2=\SI{5}{kHz}$ does not disappear: it appears in the samples
-at the lower frequency it is confused with. The construction therefore
-assigns the power of each spectral piece to the frequency it aliases to.
-Nothing is filtered away; the full band to \SI{1}{MHz} is kept, as a
-converter sampling the raw output would see it. The averaging over the
-\SI{10}{ms} windows, applied afterwards, removes most of it.
+\paragraph{Aliasing.} The noise is sampled every $\Delta t=\SI{100}{\micro s}$,
+a rate $f_s=1/\Delta t=\SI{10}{kHz}$. At this rate a frequency $f$ and the
+frequency $f_s-f$ give the same samples. Noise above $f_s/2=\SI{5}{kHz}$
+folds back into the band below \SI{5}{kHz}. The simulation keeps the whole
+spectrum, up to \SI{1}{MHz}, folded into this band. The \SI{10}{ms} readings
+average over many samples and remove most of this noise.
 
-\paragraph{Generating the series.} A Gaussian series with a prescribed
-covariance is generated with the discrete Fourier transform. The covariance
-of $N$ samples is arranged as a circulant matrix, one whose rows are cyclic
-shifts of the first, by extending the covariance sequence periodically; its
-eigenvectors are the Fourier modes and its eigenvalues are the binned
-spectral powers of the previous step. Independent Gaussian numbers, one per
-Fourier mode, scaled by the square root of the corresponding eigenvalue and
-transformed back to time, give a series with exactly the wanted covariance.
-The period is chosen at least twice the number of samples of the event, and
-doubled if needed until all eigenvalues are nonnegative, which a covariance
-sequence of a physical spectrum guarantees. One such series is drawn for
-every pad, independently: pads do not share noise.
+\paragraph{Series generation.} A series with this covariance is a sum of
+waves at the frequencies $f_k=k/(N\Delta t)$, each with a random amplitude:
+\[
+ n_j=\sum_k\left[a_k\cos(2\pi f_k\,j\Delta t)+b_k\sin(2\pi f_k\,j\Delta t)\right],
+ \qquad \langle a_k^2\rangle=\langle b_k^2\rangle=P_k .
+\]
+The $a_k$ and $b_k$ are independent Gaussian numbers. $P_k$ is the power of
+the spectrum in the band of width $1/(N\Delta t)$ around $f_k$, after
+folding. Since different waves are independent,
+\[
+ \langle n_j\,n_{j+m}\rangle=\sum_k P_k\cos(2\pi f_k\,m\Delta t)=C(m\Delta t).
+\]
+The sum is computed with the fast Fourier transform. The series repeats
+after $N$ samples, and $N$ is at least twice the length of the event. Each
+pad has its own series, drawn independently.
 
-The noise series is then treated exactly as the signal: averaged over the
-same \SI{10}{ms} windows at the same cell midpoints, added to the noiseless
-readings, and quantised with them. The noise of a reading is therefore the
-window average of the output noise, with the correlations between windows
-and between frames that the spectrum implies. No white-noise or
-flicker-noise approximation is made at this stage.
+The noise series of a pad is averaged over the same \SI{10}{ms} windows as
+the signal. The averaged noise is added to the noiseless readings, and the
+sum is quantised. Readings close in time share the slow part of the noise.
+Their noise is correlated, as the spectrum implies.
 
 % ----------------------------------------------------------------------
-\subsection{Recovering the ion counts}
+\subsection{Recovery of the ion counts}
 \label{sec:vh1reco}
 %
-The readings depend linearly on the counts, so the reconstruction is a
-linear least-squares problem. Let $y_i$ be the drop of reading $i$ below the
-reference reading, and $q_k$ the number of ions in bucket $k$. Then
+The readings depend linearly on the counts. Let $y_i$ be the drop of
+reading $i$ below the reference reading, and $q_k$ the number of ions in
+bin $k$:
 \[
  y_i = \sum_k A_{ik}\,q_k + n_i ,
 \]
-where $A_{ik}$ is the drop that one ion in bucket $k$ produces in reading
-$i$, and $n_i$ is the noise of the reading. The matrix $A$ is built by
-running one ion through the same steps as the simulation, so that noiseless
-readings are inverted exactly. The covariance $\Sigma$ of the $n_i$ follows
-from the covariance of the noise series, averaged over the windows, with the
-reference reading subtracted from all of them, plus the quantisation
-variance. The estimate is the weighted least squares
+where $A_{ik}$ is the drop that one ion in bin $k$ produces in reading $i$,
+and $n_i$ is the noise of the reading. $A$ is built by running one ion
+through the same steps as the simulation. The covariance $\Sigma$ of the
+$n_i$ follows from the covariance of the noise series, with the reference
+reading subtracted, plus the quantisation variance. The estimate is the
+weighted least squares
 \[
  \hat q = (A^{\rm T}\Sigma^{-1}A)^{-1}A^{\rm T}\Sigma^{-1}\,y ,
 \]
-computed by whitening with the Cholesky factor of $\Sigma$ and a QR
-factorisation. The covariance of $\hat q$ is $(A^{\rm T}\Sigma^{-1}A)^{-1}$;
-its diagonal is the noise per bucket quoted below. The estimate is signed
-and uncut. This is the same solve as the linear path of the baseline
-reconstruction; what differs is the content of $A$ and $\Sigma$.
+with covariance $(A^{\rm T}\Sigma^{-1}A)^{-1}$. Its diagonal is the noise
+per bin quoted below.
 
-The matrix $A$ expresses two spreads. Ions of bucket $k$ arrive during
-bucket $k$, so a reading that integrates a window during which they arrive
-sees only the charge accumulated up to each instant of the window, about
-half of what arrives in the window. With one reading per frame integrating
-the whole frame, a bucket contributes \SI{42}{\percent} of its charge to its
-own frame, \SI{57}{\percent} to the next and \SI{0.3}{\percent} to the one
-after. Two adjacent buckets are then nearly interchangeable in the readings,
-and separating them amplifies the noise. The second spread is the
-\SI{1.67}{ms} of the induced current, which shifts a small part of a bucket
-into the previous frame. Both are in $A$ and are inverted; the price is the
-amplification of the noise, which is why the readings per frame matter.
+$A$ contains two spreads. A reading sees only the charge accumulated up to
+each instant of its window, about half of what arrives in the window. With
+one reading per frame, a bin contributes \SI{42}{\percent} of its charge to
+its own frame, \SI{57}{\percent} to the next and \SI{0.3}{\percent} to the
+one after. Two adjacent bins are then nearly interchangeable, and separating
+them amplifies the noise. The second spread is the \SI{1.67}{ms} of the
+induced current. It shifts a small part of a bin into the previous frame.
+The number of readings per frame decides the amplification.
 
 % ----------------------------------------------------------------------
 \subsection{Noise of the recovered counts}
 \label{sec:vh1result}
 %
-Table~\ref{tab:vh1readings} gives the noise per bucket of the recovered
-counts, from the covariance above, for a 30-bucket pad and the improved
-circuit of Section~\ref{sec:vh1devices}, against the number of readings per
-frame and the integration window of each reading. The last row is the
-baseline chain on its own events, from the predicted covariance saved with
-the 100-event reconstruction.
-%
 \begin{table}[htbp]\centering
-\caption{Noise per bucket of the reconstructed ion counts, \SI{20}{ms}
-buckets, VH1 with the device changes of Section~\ref{sec:vh1devices}. Each
-reading integrates the output over its window; readings are at the ends of
-equal sub-intervals of the frame.}
+\caption{Noise per bin of the recovered ion counts, \SI{20}{ms} frames,
+computed with $\Cf=\SI{3}{fF}$. Each reading integrates the output over its
+window; readings are at the ends of equal sub-intervals of the frame.}
 \begin{tabular}{ccc}
 \toprule
-Readings per frame & Window of each reading & Ions per bucket\\
+Readings per frame & Window of each reading & Ions per bin\\
 \midrule
 1 & \SI{20}{ms} (whole frame) & 59\\
 1 & \SI{5}{ms} & 43\\
@@ -1740,157 +1334,86 @@ Readings per frame & Window of each reading & Ions per bucket\\
 10 & \SI{2}{ms} & 30\\
 20 & \SI{1}{ms} & 30\\
 \midrule
-Baseline chain & 200 samples per frame & 50\\
+Baseline circuit & 200 samples per frame & 50\\
 \bottomrule
 \end{tabular}
 \label{tab:vh1readings}
 \end{table}
 %
-Three things follow.
+Table~\ref{tab:vh1readings} gives the noise per bin against the number of
+readings per frame.
 %
 \begin{itemize}
 \item The \SI{20}{} ions of Table~\ref{tab:vh1enc} are the noise of a frame
-  difference. They are not reached per bucket, because the charge of a
-  bucket is not complete when the frame is read; unmixing it from its
-  neighbours costs a factor that depends on how the frame is read.
-\item One reading per frame is the worst case. Integrating the whole frame
-  gives \SI{59}{} ions; a short window at the frame end mixes less but keeps
-  more high-frequency noise, and the best compromise, \SI{5}{ms}, gives
-  \SI{43}{}.
-\item A second reading per frame restores the information about where in
-  the frame the charge arrived and brings the noise to \SI{31}{} ions.
-  Further readings add nothing. This is why the baseline \SI{100}{\micro s}
-  oversampling is not wasted: its 200 samples per frame carry the same
-  information, which the baseline reconstruction uses through its four
-  \SI{5}{ms} averages per frame.
+  difference. The noise per bin is larger. The charge of a bin is not
+  complete when the frame is read, and separating it from its neighbours
+  costs a factor.
+\item One reading per frame is the worst case: \SI{59}{} ions over the whole
+  frame, \SI{43}{} with a \SI{5}{ms} window at the frame end.
+\item A second reading per frame tells where in the frame the charge
+  arrived. The noise falls to \SI{31}{} ions. Further readings add nothing.
 \end{itemize}
 %
-The adopted readout is therefore two contiguous \SI{10}{ms} integrations per
-\SI{20}{ms} frame, one 16-bit value each: \SI{31}{} ions per bucket against
-\SI{50}{} for the baseline chain, with a hundred times fewer conversions. The
-swap of the capacitors stays at \SI{20}{ms}; only the converter reads twice.
-For the amplifier as it is today, without the device changes, the same
-readout gives about \SI{45}{} ions. These numbers are for \SI{3}{fF}; with
-the production capacitors the noise per bucket is \SI{32.8}{} ions at
-\SI{20}{fF} and \SI{33.2}{} at \SI{30}{fF} (Table~\ref{tab:vh1cf}).
+VH1 reads each \SI{20}{ms} frame with two contiguous \SI{10}{ms}
+integrations, one 16-bit value each. With \SI{20}{fF} the noise is
+\SI{32.8}{} ions per bin, against \SI{50}{} for the baseline circuit, with a
+hundred times fewer conversions. The capacitors swap every \SI{20}{ms}; only
+the converter reads twice.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{vh1_example_pad.pdf}
-\caption{One simulated pad with the adopted readout. Left: readings without
-noise and with the simulated noise and 16-bit quantisation, two per
-\SI{20}{ms} frame; the first frame is the reference. Right: ions collected
-per bucket and the reconstructed counts with the noise predicted by the
-reconstruction covariance.}
+\caption{One simulated pad. Left: readings without noise and with the
+simulated noise and 16-bit quantisation, two per \SI{20}{ms} frame; the
+first frame is the reference. Right: ions collected per bin and the
+recovered counts with their predicted noise.}
 \label{fig:vh1pad}
 \end{figure}
 %
-Figure~\ref{fig:vh1pad} shows one pad through the chain: a profile of
-\SI{4870}{} ions over eight buckets, the readings with and without noise, and
-the recovered counts with their predicted noise of \SI{31}{} ions per bucket.
-The checks that the implementation passes are: exact recovery of arbitrary
-counts from noiseless readings; recovery within quantisation through the
-converter; the increments of one ion per frame sum to its finite-path charge
-and fall in the expected frames; the window flag on a \SI{20000}{}-ion pad;
-and, on \SI{1500}{} pads with noise and no ions, the sample covariance of the
-recovered counts agrees with the predicted one within \SI{3}{\percent}.
-
-Not in the simulation: switch charge injection, clock feedthrough and the
-reset noise, which need transistor switches and a transient noise study.
+Figure~\ref{fig:vh1pad} shows one pad with \SI{4870}{} ions over eight bins.
+Noiseless readings give the counts back exactly. On \SI{1500}{} pads with
+noise and no ions, the sample covariance of the recovered counts agrees with
+the predicted one within \SI{3}{\percent}.
 
 % ----------------------------------------------------------------------
-\subsection{Range and the feedback capacitor}
+\subsection{Range and results on events}
 \label{sec:vh1range}
 %
-The first pilot on \SI{100}{} bb0nu events at \SI{4}{mm} pitch confirmed the
-noise, \SI{30.9}{} ions per bucket against the predicted \SI{30.9}{} and
-\SI{49.8}{} for the baseline chain, and showed the limit of \SI{3}{fF}: with
-$V_{\rm REF}=\SI{0.886}{V}$, the lower edge of the window at \SI{0.4}{V} and
-\SI{46.9}{\micro V} per ion, one pad holds \SI{10370}{} ions before the
-output leaves its linear range. \SI{108}{} pads in \SI{68}{} of the events
-exceeded it, carrying \SI{12.7}{\percent} of the ions of the sample.
-Table~\ref{tab:vh1pads} gives the ions per pad over the same events, from
-the detector response alone, at the two pitches in use.
-%
 \begin{table}[htbp]\centering
-\caption{Ions collected per pad over \SI{100}{} bb0nu events, pads with
-at least one ion.}
-\begin{tabular}{lcc}
+\caption{Ions collected per pad over \SI{100}{} $\beta\beta0\nu$ events at
+\SI{3}{mm} pitch, pads with at least one ion.}
+\begin{tabular}{lc}
 \toprule
- & \SI{4}{mm} pitch & \SI{3}{mm} pitch\\
-\midrule
-Pads with ions & 7485 & 11944\\
-Median & 588 & 348\\
-\SI{99.9}{\percent} & 16862 & 12468\\
-Maximum & 24162 & 17799\\
-Pads above \SI{10370}{} ions & \SI{1.5}{\percent} & \SI{0.3}{\percent}\\
-Ions on those pads & \SI{12.8}{\percent} & \SI{4.2}{\percent}\\
+Pads with ions & 11944\\
+Median & 348\\
+\SI{99.9}{\percent} & 12468\\
+Maximum & 17799\\
 \bottomrule
 \end{tabular}
 \label{tab:vh1pads}
 \end{table}
 %
-The remedy is the larger feedback capacitor of Section~\ref{sec:vh1open}.
-The improved circuit was simulated again with \SIlist{10;20;30}{fF}, giving
-the charge fraction and the noise spectrum of each value, and a readout
-card was built for each (Table~\ref{tab:vh1cf}). The converter range was
-narrowed to \SIrange{0.3}{1.0}{V}, the output window with margin, so that
-its step stays small in ions. The noise per bucket rises by \SI{2}{} ions
-from \SIrange{3}{30}{fF}: signal and input-referred noise scale together,
-as Section~\ref{sec:vh1open} argued, and the residual rise comes from the
-output noise that does not.
-%
-\begin{table}[htbp]\centering
-\caption{Readout against the feedback capacitor, improved circuit, two
-\SI{10}{ms} readings per \SI{20}{ms} frame. Range is the number of ions
-between $V_{\rm REF}$ and the lower edge of the window; the converter step
-is one code of \SI{16}{} bits over the \SIrange{0.3}{1.0}{V} span.}
-\begin{tabular}{ccccc}
-\toprule
-$\Cf$ & Gain per ion & Range (ions) & Converter step (ions) & Noise per bucket\\
-\midrule
-\SI{3}{fF} & \SI{46.9}{\micro V} & 10370 & 0.6 & 31.1\\
-\SI{10}{fF} & \SI{15.4}{\micro V} & 31600 & 0.7 & 32.2\\
-\SI{20}{fF} & \SI{7.9}{\micro V} & 61900 & 1.4 & 32.8\\
-\SI{30}{fF} & \SI{5.3}{\micro V} & 92300 & 2.0 & 33.2\\
-\bottomrule
-\end{tabular}
-\label{tab:vh1cf}
-\end{table}
-%
-Two configurations were then run on the same \SI{100}{} events:
-\SI{4}{mm} pitch with \SI{30}{fF}, and \SI{3}{mm} pitch with \SI{20}{fF}.
-Each leaves a factor \SI{3.5}{} between the busiest pad seen and its range.
-Neither saturated a pad. The noise per bucket was \SI{32.9}{} and
-\SI{32.6}{} ions. The mean signal-to-noise per pad and bucket, reconstructed
-ions over predicted noise on cells with ions, was \SI{10.1}{} at \SI{4}{mm}
-and \SI{6.8}{} at \SI{3}{mm}: the noise is a property of the pad and does
-not depend on the pitch, so spreading the charge over more pads lowers the
-signal per pad by the area ratio. With \SI{22}{eV} per pair a \SI{1}{keV}
-deposit is \SI{45}{} ions, \SI{1.4}{} standard deviations of the noise per
-bucket, against \SI{0.9}{} for the baseline chain. The choice of pitch is
-therefore a tracking choice, sampling against signal-to-noise per pad, and
-the readout supports both with the two cards. The price of the larger
-capacitor is at the converter: \SI{5}{} to \SI{8}{\micro V} per ion leaves
-no margin on the \SI{16}{} bits, so converter noise and drift must stay at
-the microvolt level.
+The range of VH1, 61\,900 ions, is \SI{3.5}{} times the busiest pad of
+Table~\ref{tab:vh1pads}. The larger capacitor costs little noise. From
+\SIrange{3}{30}{fF} the noise per bin rises by \SI{2}{} ions: signal and
+input-referred noise scale together. The price is at the converter: with
+\SI{7.85}{\micro V} per ion, converter noise and drift must stay at the
+microvolt level.
 
-The production cards are
-\code{config/specs/response/ion_csa/vh1_device_changes_cf20f.toml} for
-\SI{3}{mm} pitch and \code{vh1_device_changes_cf30f.toml} beside it for
-\SI{4}{mm}. A first run of \SI{1000}{} events at \SI{3}{mm} pitch with
-\SI{20}{fF}, through detector response, VH1 readout, hit formation and track
-reconstruction, gave no saturated pad and no invalid bucket. The ion energy
-estimator, the sum of all reconstructed charges before any hit cut, has
-$\sigma/\mu=\SI{0.94}{\percent}$ (\SI{23}{keV}, which is the \SI{33}{} ions
-of noise summed over about a thousand pad-buckets per event, far above the
-Fano floor of \SI{2.8}{keV}); the same sum on the baseline chain at
-\SI{4}{mm} spreads by \SI{70}{keV}, in part through nonlinear failures, a
-comparison between different pitches that is indicative only. The ion track
-is a single connected component in \SI{847}{} of the \SI{1000}{} events,
-and every additional component matches a gamma deposit of the Monte Carlo:
-no primary track is broken by the readout noise.
+On the same \SI{100}{} events no pad saturated. The noise per bin was
+\SI{32.6}{} ions. The mean signal-to-noise per pad and bin, on cells with
+ions, was \SI{6.8}{}. With \SI{22}{eV} per pair a \SI{1}{keV} deposit is
+\SI{45}{} ions, \SI{1.4}{} standard deviations of the noise per bin. For the
+baseline circuit it is \SI{0.9}{}.
+
+A run of \SI{1000}{} events gave no saturated pad and no invalid bin. The
+ion energy, the sum of all recovered counts, has
+$\sigma/\mu=\SI{0.94}{\percent}$, \SI{23}{keV}. This is the noise of
+\SI{33}{} ions summed over about a thousand pad-bins per event, far above
+the Fano floor of \SI{2.8}{keV}. The ion track is a single connected
+component in \SI{847}{} of the \SI{1000}{} events. Every additional
+component matches a gamma deposit of the Monte Carlo. The readout noise
+breaks no primary track.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 \end{document}
-

@@ -258,7 +258,7 @@ def render():
     ['Longest ion drift time'] + de('drift.ion_max_drift_time_s', 's') + ['L / v<sub>ion</sub>'],
     ['Pads to SiPM plane'] + de('geometry.pads_to_sipm_plane_mm', 'mm') + ['pad gap + IFG + drift + transfer gap + EL + guides']], True)}
 <h3>Electrons (design values, not simulated)</h3>
-<p>Diffusion in pure xenon from Table 1 of the NEXT-DEMO++ paper (<code>papers/xehe_paper.pdf</code>), measured at about 8.7 bar. Conversion: D = D* / √P, assuming that the reduced coefficients depend only on E/p; 1,000 µm·√bar/√cm is 2.5 mm/√m at 16 bar.</p>
+<p>Diffusion in pure xenon from Table 1 of the NEXT-DEMO++ paper (<code>papers/NEXT/xehe_paper.pdf</code>), measured at about 8.7 bar. Conversion: D = D* / √P, assuming that the reduced coefficients depend only on E/p; 1,000 µm·√bar/√cm is 2.5 mm/√m at 16 bar.</p>
 {table(['E/p (V/cm/bar)', 'D*<sub>L</sub> (µm·√bar/√cm)', 'D*<sub>T</sub> (µm·√bar/√cm)', 'D<sub>L</sub> at 16 bar (mm/√m)', 'D<sub>T</sub> at 16 bar (mm/√m)'], [
     ['25', '1752 ± 122', '3834 ± 119', '4.38', '9.59'], ['25', '1611 ± 82', '4124 ± 442', '4.03', '10.31'],
     ['35', '1191 ± 58', '3677 ± 249', '2.98', '9.19'], ['40', '1082 ± 21', '4121 ± 200', '2.71', '10.30']])}
@@ -334,7 +334,7 @@ def render():
 <li>Gas density: NEXT DocDB 1183 (xenon compressibility); isotopic fractions of NEXUS <code>GXeEnriched</code>.</li>
 <li>Ion mobility: P. N. B. Neves et al., J. Chem. Phys. 133 (2010) 124316, as plotted in A. F. V. Cortez et al., JINST 12 (2017) P06012, Fig. 3.</li>
 <li>Ion thermal spread: ITACA revisited, arXiv:2604.02443, Eq. (2.1); implementation in <code>src/event_analysis/production.jl</code>.</li>
-<li>Electron diffusion in pure xenon: NEXT-DEMO++ paper, <code>papers/xehe_paper.pdf</code>, Table 1. EL yield: C. M. B. Monteiro et al., JINST 2 (2007) P05001, as used in Section 4.4 of that paper.</li>
+<li>Electron diffusion in pure xenon: NEXT-DEMO++ paper, <code>papers/NEXT/xehe_paper.pdf</code>, Table 1. EL yield: C. M. B. Monteiro et al., JINST 2 (2007) P05001, as used in Section 4.4 of that paper.</li>
 <li>Potentials of the ion plane: <code>manuscripts/itaca3/itaca3.tex</code> (IFG at 8 kV, sensors at ground).</li>
 <li>Energy resolution: full simulation of the Xe/He electron readout (<a href="../../results/readout/itaca_100k_ion15_comparison/index.html">comparison of bb0nu and single electrons</a>). Q<sub>ββ</sub>: M. Redshaw et al., PRL 98 (2007) 053003.</li>
 </ul></section></main><footer>iItaca · Detector and operating conditions</footer></body></html>

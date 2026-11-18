@@ -77,16 +77,16 @@ def main():
     (GEN / 'vh1_numbers.tex').write_text(m)
 
     # sweep table rows
-    names = {'base': 'VH1 as built', 'L2_1u': 'M2 length 1 \\si{\\um}', 'L2_2u': 'M2 length 2 \\si{\\um}',
+    names = {'base': 'VH1, baseline sizes', 'L2_1u': 'M2 length 1 \\si{\\um}', 'L2_2u': 'M2 length 2 \\si{\\um}',
              'L2_4u': 'M2 length 4 \\si{\\um}', 'L3_4u': 'M3 length 4 \\si{\\um}', 'L3_8u': 'M3 length 8 \\si{\\um}',
-             'L3_16u': 'M3 length 16 \\si{\\um}', 'W4_5.76u': 'M4 width 5.8 \\si{\\um}', 'W4_11.5u': 'M4 width 11.5 \\si{\\um}',
-             'W4_23u': 'M4 width 23 \\si{\\um}', 'W4_46u': 'M4 width 46 \\si{\\um}', 'W1_110u': 'M1 width 110 \\si{\\um}',
+             'L3_16u': 'M3 length 16 \\si{\\um}',
+             'W4_23u': 'M4 width 23 \\si{\\um}', 'W1_110u': 'M1 width 110 \\si{\\um}',
              'W1_55u': 'M1 width 55 \\si{\\um}', 'combined': 'M2 2, M3 4, M1 110 \\si{\\um}',
-             'combined_W4_23u': 'M2 2, M3 4, M1 110, M4 23 \\si{\\um}'}
+             'combined_W4_23u': 'VH1, resized: M2 2, M3 4, M1 110, M4 23 \\si{\\um}'}
     rows = []
     for k, label in names.items():
         v = imp[k]
-        rows.append(f"{label} & {v['Vnmos']:.2f} & {v['Vnload']:.3f} & {v['A0']:.0f} & {v['C_amp_pF']:.1f} & "
+        rows.append(f"{label} & {v['A0']:.0f} & {v['C_amp_pF']:.1f} & "
                     f"{v['charge_fraction']:.2f} & {v['enc'][FIVE]:.1f} & {v['enc'][FULL]:.1f} \\\\")
     (GEN / 'vh1_sweeps.tex').write_text('\n'.join(rows) + '\n\\bottomrule%\n')  # the rule travels with the rows: \\input cannot precede \\bottomrule
 
@@ -96,9 +96,8 @@ def main():
 
     def enc(f, a, T, avg, gain):
         return base.enc_weighted(f, a, lambda x: 4 * np.sin(np.pi * x * T) ** 2 * sinc2(np.pi * x * avg), gain, half_period=T)
-    spectra = [('Present circuit', RES / 'noise_present.csv', base.PRESENT_GAIN_V_PER_ION),
-               ('VH1 as built', RES / 'noise_vh1.csv', s['vh1_gain_V_per_ion']),
-               ('VH1 with device changes', RES / 'improvements/noise_combined_W4_23u.csv', c['gain_uV_per_ion'] * 1e-6)]
+    spectra = [('Baseline circuit', RES / 'noise_present.csv', base.PRESENT_GAIN_V_PER_ION),
+               ('VH1', RES / 'improvements/noise_combined_W4_23u.csv', c['gain_uV_per_ion'] * 1e-6)]
     rows = []
     for label, path, g in spectra:
         d = np.loadtxt(path, delimiter=',', skiprows=1)
@@ -112,20 +111,14 @@ def main():
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     plt.rcParams.update({'font.size': 9, 'font.family': 'serif'})
-    fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.7))
-    a3 = np.loadtxt(RES / 'ac_cf3f.csv', delimiter=',', skiprows=1)
-    a30 = np.loadtxt(RES / 'ac_cf30f.csv', delimiter=',', skiprows=1)
-    ax[0].loglog(a3[:, 0], a3[:, 1], 'k', label='$C_f=3$ fF')
-    ax[0].loglog(a30[:, 0], a30[:, 1], '--', color='tab:orange', label='$C_f=30$ fF')
-    ax[0].set_xlabel('frequency (Hz)'); ax[0].set_ylabel('$|A|$'); ax[0].legend(frameon=False); ax[0].set_title('Open-loop gain')
+    # output noise referred to the input, in ions per root hertz: the gain per ion of each circuit divides out
+    fig, ax = plt.subplots(figsize=(4.2, 2.8))
     p = np.loadtxt(RES / 'noise_present.csv', delimiter=',', skiprows=1)
-    v = np.loadtxt(RES / 'noise_vh1.csv', delimiter=',', skiprows=1)
     w = np.loadtxt(RES / 'improvements/noise_combined_W4_23u.csv', delimiter=',', skiprows=1)
-    ax[1].loglog(p[:, 0], p[:, 1], 'k', label='present, with Mf')
-    ax[1].loglog(v[:, 0], v[:, 1], color='tab:orange', label='VH1 as built')
-    ax[1].loglog(w[:, 0], w[:, 1], color='tab:purple', label='VH1, device changes')
-    ax[1].set_xlabel('frequency (Hz)'); ax[1].set_ylabel('output noise (V/$\\sqrt{\\mathrm{Hz}}$)')
-    ax[1].legend(frameon=False); ax[1].set_title('Output noise')
+    ax.loglog(p[:, 0], p[:, 1] / base.PRESENT_GAIN_V_PER_ION, 'k', label='baseline circuit')
+    ax.loglog(w[:, 0], w[:, 1] / (c['gain_uV_per_ion'] * 1e-6), color='tab:purple', label='VH1')
+    ax.set_xlabel('frequency (Hz)'); ax.set_ylabel('noise (ions/$\\sqrt{\\mathrm{Hz}}$)')
+    ax.legend(frameon=False)
     fig.tight_layout(); fig.savefig(FIG / 'vh1_ac_noise.pdf'); plt.close(fig)
 
     fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.7))

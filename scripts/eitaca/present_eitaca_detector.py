@@ -46,11 +46,11 @@ def render():
         ('Electron transport', f"v = {I['drift.electron_drift_velocity_mm_us']:g} ± {I['drift.electron_drift_velocity_error_mm_us']:g} mm/µs; "
          f"D*_T = {I['drift.electron_reduced_transverse_diffusion_um_sqrtbar_sqrtcm']:g} ± {I['drift.electron_reduced_transverse_diffusion_error_um_sqrtbar_sqrtcm']:g}, "
          f"D*_L = {I['drift.electron_reduced_longitudinal_diffusion_um_sqrtbar_sqrtcm']:g} ± {I['drift.electron_reduced_longitudinal_diffusion_error_um_sqrtbar_sqrtcm']:g} µm√bar/√cm",
-         'drift.toml; papers/xehe_paper.pdf, Table 1, 15.8 % He, 25 V/cm/bar'),
+         'drift.toml; papers/NEXT/xehe_paper.pdf, Table 1, 15.8 % He, 25 V/cm/bar'),
         ('Electron lifetime', f"{I['drift.electron_lifetime_ms']:g} ms", 'drift.toml'),
         ('EL gap', f"{I['geometry.el_depth_mm']:g} mm", 'geometry.toml'),
         ('EL yield', f"{I['el.yield_gain_photons_per_electron_kV']:g} × (E/p − {I['el.yield_threshold_kV_cm_bar']:g} kV/cm/bar) × P × d photons per electron; J = {I['el.variance_ratio_J']:g}",
-         'el.toml; papers/xehe_paper.pdf, Section 5.3'),
+         'el.toml; papers/NEXT/xehe_paper.pdf, Section 5.3'),
         ('EL plane', f"holes of {I['el.hole_diameter_mm']:g} mm on a {I['el.hole_pitch_mm']:g} mm pitch, one SiPM per hole, no light guides", 'el.toml'),
         ('SiPM', f"{I['sipm.device']}, {I['sipm.side_mm']:g} mm, against the EL anode, TPB on its window, PDE {I['sipm.pde']:g}; {1000*I['sipm.electron_bucket_us']:g} ns buckets", 'sipm.toml'),
         ('SiPM response and ASIC', f"<code>{I['sipm.response_card']}</code>, <code>{I['sipm.asic_card']}</code>, the cards of the hybrid production", 'sipm.toml'),
