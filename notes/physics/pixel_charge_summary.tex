@@ -1,0 +1,78 @@
+% Pixel charge per electronics frame at 2, 3 and 4 mm pitch.
+% Values and figures copied from the generated reports:
+%   latex_generated/ion_readout/pixel_charge_1mm_direct/      (2 mm / 20 ms)
+%   latex_generated/ion_readout/pixel_charge_1mm_3mm_direct/  (3 mm / 30 ms)
+%   latex_generated/ion_readout/pixel_charge_1mm_4mm_direct/  (4 mm / 40 ms)
+% Regenerate them with make pixel-charge-1mm, pixel-charge-1mm-3mm, pixel-charge-1mm-4mm.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=18mm]{geometry}
+\usepackage{booktabs,graphicx,multirow}
+\newcommand{\PCDir}{../../latex_generated/ion_readout}
+
+\title{Ions per pixel and frame at 2, 3 and 4 mm pitch}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent
+8,000 double-beta and 8,000 single-electron events. MC generation step: 1 mm.
+Random drift uniform in 10--150 cm; thermal isotropic Gaussian diffusion,
+200 V/cm bulk field and 293.15 K; W = 21.9 eV. Frame width equals the pitch
+divided by 0.1 m/s. Per-hit ion counts are rounded integers. Each event has an
+independent reproducible drift, diffusion and transverse grid phase. A pulse is
+a pixel--frame cell with positive ion count. Inclusive, event mean and event
+maximum include every pulse, with no charge threshold. Every event with pulses
+enters the minimum histogram, using its true minimum over all positive cells.
+The event mean is its total pulse-ion sum divided by its number of pulses.
+All histogram count and ion axes are logarithmic; bins are shared between species.
+
+\begin{table}[htbp]\centering
+\caption{Distribution means and medians [ions/pulse]. Each event contributes
+one event mean and one event maximum. The event minimum is 1 ion in every
+configuration.}
+\label{tab:pixel_charge}
+\begin{tabular}{llrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{Event mean} & \multicolumn{2}{c}{Event maximum}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Pitch / frame & Species & Events & Mean & Median & Mean & Median\\
+\midrule
+\multirow{2}{*}{2 mm / 20 ms} & Double beta      & 8000 &  82.90 &  67.38 & 2039.02 & 1568.00\\
+                              & Single electrons & 8000 &  70.45 &  56.28 & 1913.05 & 1471.00\\
+\midrule
+\multirow{2}{*}{3 mm / 30 ms} & Double beta      & 8000 & 203.53 & 172.09 & 4320.02 & 3745.00\\
+                              & Single electrons & 8000 & 170.76 & 142.22 & 4022.23 & 3478.50\\
+\midrule
+\multirow{2}{*}{4 mm / 40 ms} & Double beta      & 8000 & 375.02 & 327.09 & 6761.58 & 6178.00\\
+                              & Single electrons & 8000 & 311.57 & 267.49 & 6222.40 & 5671.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section*{2 mm / 20 ms}
+\subsection*{Double beta}
+\noindent\includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{\PCDir/pixel_charge_1mm_direct/bb0nu_pixel_charge.png}
+\subsection*{Single electrons}
+\noindent\includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{\PCDir/pixel_charge_1mm_direct/electrons_pixel_charge.png}
+
+\clearpage
+\section*{3 mm / 30 ms}
+\subsection*{Double beta}
+\noindent\includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{\PCDir/pixel_charge_1mm_3mm_direct/bb0nu_pixel_charge.png}
+\subsection*{Single electrons}
+\noindent\includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{\PCDir/pixel_charge_1mm_3mm_direct/electrons_pixel_charge.png}
+
+\clearpage
+\section*{4 mm / 40 ms}
+\subsection*{Double beta}
+\noindent\includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{\PCDir/pixel_charge_1mm_4mm_direct/bb0nu_pixel_charge.png}
+\subsection*{Single electrons}
+\noindent\includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{\PCDir/pixel_charge_1mm_4mm_direct/electrons_pixel_charge.png}
+
+\end{document}

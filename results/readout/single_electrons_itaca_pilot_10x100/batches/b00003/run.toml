@@ -1,0 +1,99 @@
+particles = "$NAUSICAA_DATA/pilot_10x100/electron/electron_b00003.next.h5"
+detector = "config/detector/itaca.toml"
+run_label = "single_electrons_itaca_pilot_10x100/batches/b00003"
+sample = "single_electrons"
+electron_display_rebin = 20
+histogram_bins = 50
+max_events = 0
+schema = "nausicaa.run.v1"
+example_events = 0
+hits = "$NAUSICAA_DATA/pilot_10x100/electron/electron_b00003_hitdf.h5"
+seed = 42
+max_vector_bytes = 268435456
+
+[hit_output]
+electron_hit_cut_keV = 1.0
+max_output_bytes = 16777216
+chunk_hits = 65536
+ion_hit_cut_keV = 3.0
+compression_level = 4
+
+[hit_production]
+example_events = 0
+accepted_events = 0
+output_subdir = "vh1_hits"
+
+[controls]
+mode = "none"
+
+[ions]
+convergence_ions = 0.05
+average_ms = 5.0
+baseline_ms = 10.0
+max_iterations = 20
+nonlinear_below_V = 0.63
+
+[electrons]
+subtract_mean_dark = true
+rebin_factor = 20
+
+[selection]
+frame_side_mm = 160.0
+frame_placement = "inside_detector"
+placement = "generated_vertex"
+simulation_margin_mm = 20.0
+gamma_energy_cut_keV = 3.0
+frame_track = "primary_and_delta_electrons"
+el_exclusion_mm = 50.0
+
+[electronics]
+adc_sample_us = 100.0
+baseline_ms = 10.0
+adc_bits = 12
+accepted_events = 100
+adc_maximum_V = 1.8
+adc_input_noise_rms_V = 0.0
+output_subdir = "electronics_100events_efficient"
+adc_minimum_V = 0.0
+example_events = 5
+signal_tail_ms = 5.0
+seed = 20261113
+
+[zs_controls]
+pe_threshold_step = 0.5
+pe_threshold_maximum = 50.0
+histogram_bins = 100
+ion_threshold_step = 5.0
+ion_threshold_maximum = 300.0
+
+[overrides]
+
+[response]
+vh1_minimum_samples = 32768
+nonlinear_calibration = "results/ion_csa_nonlinear/v1/calibration.h5"
+vh1_card = "config/specs/response/ion_csa/vh1_device_changes_cf20f.toml"
+asic_card = "config/specs/response/sipm_electronics/readout_v1.toml"
+csa_card = "config/specs/response/ion_csa/csa_0p5_enc_4mm.toml"
+sipm_card = "config/specs/response/sipm/elm_pitch4mm_3015ps_tau12p5ns_recovered.toml"
+
+[track_analysis]
+hit_energy_bin_keV = 0.25
+ion_connection_mm = 8.0
+graph_k = 10
+ion_blob_radius_mm = 7.0
+electron_voxel_width_mm = 4.0
+edge_sigma_scale = 6.0
+ion_graph_k = 10
+electron_graph_mode = "fixed"
+ion_voxel_width_mm = 3.0
+save_all_track_hits = true
+ion_edge_sigma_scale = 7.5
+hit_energy_max_keV = 200.0
+example_every = 50
+electron_graph_k = 20
+ion_graph_mode = "fixed"
+electron_blob_radius_mm = 10.0
+electron_connection_mm = 8.0
+electron_hit_cut_keV = 1.0
+ion_hit_cut_keV = 5.0
+check_connectivity = true

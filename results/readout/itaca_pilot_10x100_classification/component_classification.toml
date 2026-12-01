@@ -1,0 +1,58 @@
+sample_description = "10 × 100 pilot (649 bb0nu and 618 single-electron accepted events)"
+rule = "A detached component is a floating gamma when at least 80% of its energy lies within the connection radius of Monte Carlo gamma hits and nearer to them than to the main track; an event with a detached component that fails this is a broken track."
+schema = "itaca.component_classification_summary.v1"
+
+[[rows]]
+events = 649
+floating_gammas = 182
+link_mm = 7.0
+one_component = 451
+run_label = "bb0nu_itaca_pilot_10x100"
+sample = "bb0nu"
+track = "itrack"
+broken = 16
+[[rows]]
+events = 649
+floating_gammas = 182
+link_mm = 8.0
+one_component = 465
+run_label = "bb0nu_itaca_pilot_10x100"
+sample = "bb0nu"
+track = "itrack"
+broken = 2
+[[rows]]
+events = 649
+floating_gammas = 132
+link_mm = 8.0
+one_component = 517
+run_label = "bb0nu_itaca_pilot_10x100"
+sample = "bb0nu"
+track = "etrack"
+broken = 0
+[[rows]]
+events = 618
+floating_gammas = 175
+link_mm = 7.0
+one_component = 418
+run_label = "single_electrons_itaca_pilot_10x100"
+sample = "single_electrons"
+track = "itrack"
+broken = 25
+[[rows]]
+events = 618
+floating_gammas = 173
+link_mm = 8.0
+one_component = 442
+run_label = "single_electrons_itaca_pilot_10x100"
+sample = "single_electrons"
+track = "itrack"
+broken = 3
+[[rows]]
+events = 618
+floating_gammas = 121
+link_mm = 8.0
+one_component = 497
+run_label = "single_electrons_itaca_pilot_10x100"
+sample = "single_electrons"
+track = "etrack"
+broken = 0

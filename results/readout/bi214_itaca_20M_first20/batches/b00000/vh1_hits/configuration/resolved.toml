@@ -1,0 +1,214 @@
+schema = "nausicaa.resolved_run.v1"
+
+[detector.drift]
+electron_drift_velocity_mm_us = 0.5684
+electron_drift_velocity_relative_error = 0.0267
+electron_lifetime_ms = 100.0
+electron_longitudinal_diffusion_mm_sqrtm = 3.4227
+electron_longitudinal_diffusion_relative_error = 0.0461
+electron_transverse_diffusion_mm_sqrtm = 2.0115
+electron_transverse_diffusion_relative_error = 0.0246
+field_V_cm = 350.0
+ion_drift_velocity_cm_s = 16.5
+ion_species = "Xe2+ molecular ion, charge +e"
+
+[detector.el]
+coupling_transmission = 1.0
+electrode_transmission = 1.0
+forward_fraction = 0.5
+gap_refractive_index = 1.0
+gas_gap_radial_mm = 0.5
+guide_refractive_index = 1.5
+hole_diameter_mm = 2.5
+hole_pitch_mm = 4.0
+photon_band = "blue_tpb"
+propagation_transmission = 1.0
+tpb_conversion_efficiency = 0.65
+variance_ratio_J = 0.03
+yield_gain_photons_per_electron_kV = 139.0
+yield_threshold_kV_cm_bar = 0.8
+
+[detector.energy]
+W_eV = 21.9
+fano_factor = 0.15
+qbb_keV = 2457.83
+
+[detector.gas]
+helium_mole_fraction = 0.15
+mixture = "Xe_85_He_15"
+pressure_bar = 16.0
+temperature_K = 290.0
+xenon_enrichment = "GXeEnriched"
+
+    [detector.gas.density_model]
+    helium = "ideal"
+    mixing_rule = "additive_partial_volumes"
+    xenon_critical_pressure_bar = 58.42
+    xenon_critical_temperature_K = 289.733
+    xenon_virial_a = 0.083
+    xenon_virial_b = 0.422
+
+    [detector.gas.xenon_isotopic_fractions]
+    Xe129 = 0.000656392
+    Xe130 = 0.000656392
+    Xe131 = 0.00234361
+    Xe132 = 0.00708251
+    Xe134 = 0.086645
+    Xe136 = 0.902616
+
+[detector.geometry]
+el_depth_mm = 5.0
+fiducial_diameter_cm = 360.0
+fiducial_length_cm = 130.0
+guide_length_mm = 100.0
+guide_length_policy = "fixed_length"
+ifg_thickness_mm = 10.0
+pad_gap_mm = 5.0
+transfer_gap_mm = 10.0
+z_origin = "topmetal_pad_plane"
+
+[detector.ions]
+ion_bucket_ms = 20.0
+pad_pitch_mm = 3.0
+pad_side_mm = 0.5
+readout_chip = "TopMetal"
+
+[detector.sipm]
+dark_rate_Hz = 700000.0
+device = "Hamamatsu S14160-3015PS"
+electron_bucket_us = 0.25
+gain = 360000.0
+microcell_count = 39984
+microcell_pitch_um = 15.0
+pde = 0.32
+recovery_ns = 12.5
+side_mm = 3.0
+
+[detector.voltages]
+el_voltage_kV = 15.0
+pad_face_ifg_V = 3000.0
+pads_V = 0.0
+sipm_plane_V = 0.0
+tpc_face_ifg_V = 8000.0
+transfer_gap_field_V_cm = 300.0
+
+[detector_set]
+date = "2026-11-15"
+index = "config/detector/itaca.toml"
+name = "ITACA"
+
+    [detector_set.sha256]
+    drift = "ffd545f524bbc38e031dc40a96472e26d47b2f92d7d68d44f5bcb5be11494727"
+    el = "fb644170c989231f539956a980f26ce2212261fc8818c428929da45670953d78"
+    energy = "4ec657196108c89bc92983fb1725853ba639ce6c99d5dd4eb6deac80c551168a"
+    gas = "22a6f42d7a1ebe469cb59bef7fa3b3a77bd9d90dd3dee10d679ecc8b0d160d14"
+    geometry = "8c49eb0c4d0b0f358d14ce0c8e952d570156c9060323263bdfc43e0e03964955"
+    index = "be59c2bd4b51984e3763a4772080ef4bca0dfae9077edff06cfd8e1de0f6b1bb"
+    ions = "71ef4a31a992bfd06fe155df89a1ad0f2a0288337d984e9aa0bd0e1900ceb003"
+    sipm = "1d3ed02648b41ee392a6c96f7a338762a52ce5ec38bd98d7f9919156805b696e"
+    voltages = "00bcf27037474ac92df3bb37212396efcac3fe76f2cc7ce5f1d3dcd380622c6f"
+
+[overrides]
+
+[run]
+detector = "config/detector/itaca.toml"
+electron_display_rebin = 20
+example_events = 0
+histogram_bins = 50
+hits = "$NAUSICAA_DATA/prod_bi214_20M/bi214/bi214_b00000_hitdf.h5"
+max_events = 0
+max_vector_bytes = 268435456
+particles = "$NAUSICAA_DATA/prod_bi214_20M/bi214/bi214_b00000.next.h5"
+run_label = "bi214_itaca_20M/batches/b00000"
+sample = "bi214"
+schema = "nausicaa.run.v1"
+seed = 42
+
+    [run.controls]
+    mode = "none"
+
+    [run.electronics]
+    accepted_events = 100
+    adc_bits = 12
+    adc_input_noise_rms_V = 0.0
+    adc_maximum_V = 1.8
+    adc_minimum_V = 0.0
+    adc_sample_us = 100.0
+    baseline_ms = 10.0
+    example_events = 5
+    output_subdir = "electronics_100events_efficient"
+    seed = 20261113
+    signal_tail_ms = 5.0
+
+    [run.electrons]
+    rebin_factor = 20
+    subtract_mean_dark = true
+
+    [run.hit_output]
+    chunk_hits = 65536
+    compression_level = 4
+    electron_hit_cut_keV = 1.0
+    ion_hit_cut_keV = 3.0
+    max_output_bytes = 67108864
+
+    [run.hit_production]
+    accepted_events = 0
+    example_events = 0
+    output_subdir = "vh1_hits"
+
+    [run.ions]
+    average_ms = 5.0
+    baseline_ms = 10.0
+    convergence_ions = 0.05
+    max_iterations = 20
+    nonlinear_below_V = 0.63
+
+    [run.response]
+    asic_card = "config/specs/response/sipm_electronics/readout_v1.toml"
+    csa_card = "config/specs/response/ion_csa/csa_0p5_enc_4mm.toml"
+    nonlinear_calibration = "results/ion_csa_nonlinear/v1/calibration.h5"
+    sipm_card = "config/specs/response/sipm/elm_pitch4mm_3015ps_tau12p5ns_recovered.toml"
+    vh1_card = "config/specs/response/ion_csa/vh1_device_changes_cf20f.toml"
+    vh1_minimum_samples = 32768
+
+    [run.selection]
+    el_exclusion_mm = 50.0
+    frame_placement = "inside_detector"
+    frame_side_mm = 160.0
+    frame_track = "leading_gamma_electron"
+    gamma_energy_cut_keV = 3.0
+    placement = "generated_vertex"
+    simulation_margin_mm = 20.0
+
+    [run.track_analysis]
+    check_connectivity = true
+    edge_sigma_scale = 6.0
+    electron_blob_radius_mm = 10.0
+    electron_connection_mm = 8.0
+    electron_graph_k = 20
+    electron_graph_mode = "fixed"
+    electron_hit_cut_keV = 1.0
+    electron_voxel_width_mm = 4.0
+    example_every = 50
+    graph_k = 10
+    hit_energy_bin_keV = 0.25
+    hit_energy_max_keV = 200.0
+    ion_blob_radius_mm = 7.0
+    ion_connection_mm = 8.0
+    ion_edge_sigma_scale = 7.5
+    ion_graph_k = 10
+    ion_graph_mode = "fixed"
+    ion_hit_cut_keV = 5.0
+    ion_voxel_width_mm = 3.0
+    save_all_track_hits = true
+
+    [run.zs_controls]
+    histogram_bins = 100
+    ion_threshold_maximum = 300.0
+    ion_threshold_step = 5.0
+    pe_threshold_maximum = 50.0
+    pe_threshold_step = 0.5
+
+[run_card]
+path = "config/runs/bi214_itaca_20M.toml"
+sha256 = "eef20fa18fa9753f5c4de8da6ba856eeea90a29a8ad6de185c627887e016846b"

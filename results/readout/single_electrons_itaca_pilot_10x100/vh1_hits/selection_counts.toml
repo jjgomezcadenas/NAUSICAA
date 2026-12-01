@@ -1,0 +1,12 @@
+accepted_events = 618
+batches = 10
+el_exclusion_mm = 50.0
+frame = "fixed_cube"
+frame_outside_detector_events = 8
+frame_placement = "inside_detector"
+input_events = 789
+main_track_near_el_events = 29
+outside_detector_events = 0
+outside_frame_gamma_events = 133
+placement = "generated_vertex"
+track_larger_than_frame_events = 1
