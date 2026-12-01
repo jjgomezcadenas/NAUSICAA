@@ -1,0 +1,59 @@
+# eITACA with ELCC readout, radiogenic background of the copper shield and of
+# the plastics: the fiducial gas of the variant below, the PTFE of the barrel,
+# the ELCC (Kapton, PTFE, Kapton) at the anode, and the copper. Decays are
+# generated in each of them (Geant4 regions ICS, BARREL_LAYER, ANODE_LAYER,
+# ANODE_SHEETS); scripts/background/write_background_macros.jl writes one macro
+# folder per source; src/background/Background.jl gives the geometry, masses
+# and weights.
+# Half of the symmetric detector, anode to cathode, at the size of the current
+# eITACA variant. The copper disk behind the cathode buffer stands in for the
+# other half. User design inputs, 2026-12-01.
+#
+# Specific activities: NEXT-HD, arXiv:2005.06467 (JHEP 08 (2021) 164), Table 1,
+# which gives the parents. 214Bi = 238U; 208Tl = 0.3594 x 232Th, the branching
+# fraction of 212Bi to 208Tl (secular equilibrium), as NEXT-HD does: its Table 2
+# background indices follow from Table 1 only with that factor.
+schema = "nausicaa.background_shielding.v1"
+name = "IE_L1500_ELCC"
+family = "eitaca"
+variant = "config/eitaca/variants/IE_L1500_D400.toml"   # fiducial gas: radius, length, gas, pressure
+saved_window = "gamma"                                   # the gamma saved window of the generation card
+
+[ics]
+material = "G4_Cu"
+density_g_cm3 = 8.96
+thickness_cm = 20.0           # everywhere (barrel and both ends)
+bi214_Bq_kg = 1.28e-6         # 238U 1.28 +- 0.09 uBq/kg
+tl208_Bq_kg = 4.385e-7        # 0.3594 x 232Th 1.22 +- 0.04 uBq/kg
+sampling_length_cm = 2.9      # depth sampling, exp(-depth/lambda), weighted back to uniform
+
+# From the gas outward on each face: a xenon gap, then the passive layer.
+[barrel]
+gap_cm = 1.0                  # field-cage region
+layer_material = "G4_TEFLON"  # PTFE reflector panels, 5 mm
+layer_thickness_cm = 0.5
+layer_density_g_cm3 = 2.2     # G4_TEFLON
+layer_bi214_Bq_kg = 5.0e-6    # PTFE 238U < 5 uBq/kg, the limit taken as the value (as NEXT-HD)
+layer_tl208_Bq_kg = 3.702e-8  # 0.3594 x PTFE 232Th 0.103 +- 0.012 uBq/kg
+
+[anode]                       # z = fiducial length: the ELCC faces the gas
+gap_cm = 0.0
+layer_material = "G4_TEFLON"  # ELCC body, PTFE, 5 mm
+layer_thickness_cm = 0.5
+layer_density_g_cm3 = 2.2
+layer_bi214_Bq_kg = 5.0e-6
+layer_tl208_Bq_kg = 3.702e-8
+sheet_material = "G4_KAPTON"  # one Kapton sheet on each side of the PTFE
+sheet_areal_density_kg_m2 = 0.413   # each sheet; NEXT-HD Figure 8, 1 m2 = 0.413 kg
+sheet_density_g_cm3 = 1.42    # G4_KAPTON: each sheet 0.0291 cm
+sheet_bi214_Bq_kg = 1.10e-4   # Kapton 238U 110 +- 50 uBq/kg
+sheet_tl208_Bq_kg = 2.911e-5  # 0.3594 x Kapton 232Th 81 +- 15 uBq/kg
+
+[cathode]                     # z = 0: cathode grid
+gap_cm = 10.0                 # xenon, as the eITACA shielding card
+layer_material = "G4_Galactic"
+layer_thickness_cm = 0.0      # no layer
+
+[documentation]   # not read by the simulation
+symmetric_detector = "The ELCC detector is symmetric about the cathode; one half is simulated, and rates per tonne are those of the half."
+pressure_vessel = "Outside the copper and not simulated, as in the eITACA shielding card."

@@ -1,0 +1,69 @@
+# eITACA with ELCC readout, the whole symmetric detector, radiogenic background
+# of the copper shield and the inner materials. Two drift regions of the
+# variant below, 3.0 m of gas with the cathode mesh at the centre; an ELCC
+# (Kapton, PTFE, Kapton) at each end; on the barrel, from the gas outward, a
+# xenon gap, the wavelength-shifting fibres (t0), the PTFE reflector and the
+# copper. Decays are generated in each source (Geant4 regions ICS,
+# BARREL_FIBRES, BARREL_LAYER, ANODE_LAYER, ANODE_SHEETS, CATHODE_MESH);
+# scripts/background/write_background_macros.jl writes one macro folder per
+# source; src/background/Background.jl gives the geometry, masses and weights.
+# User design inputs, 2026-12-01.
+#
+# Specific activities. Copper, PTFE, Kapton: NEXT-HD, arXiv:2005.06467
+# (JHEP 08 (2021) 164), Table 1, which gives the parents: 214Bi = 238U and
+# 208Tl = 0.3594 x 232Th (branching fraction of 212Bi to 208Tl). Fibres: GERDA
+# Phase II, arXiv:1711.01452 (Eur. Phys. J. C 78 (2018) 388), Table 10, BCF-91A,
+# ICPMS: 226Ra 0.042 mBq/kg, 228Th 0.058 mBq/kg; 208Tl = 0.3594 x 228Th.
+# Cathode mesh: user design input, 214Bi 1 mBq/kg and 208Tl 0.4 mBq/kg.
+schema = "nausicaa.background_shielding.v1"
+name = "IE_SYM_ELCC"
+family = "eitaca"
+variant = "config/eitaca/variants/IE_L1500_D400.toml"   # one drift region: radius, drift length, gas, pressure
+saved_window = "gamma"                                   # the gamma saved window of the generation card
+symmetric = true                                         # two drift regions about the cathode: gas length 2 x 150 cm
+
+[ics]
+material = "G4_Cu"
+density_g_cm3 = 8.96
+thickness_cm = 20.0           # barrel and both end disks
+bi214_Bq_kg = 1.28e-6         # 238U 1.28 +- 0.09 uBq/kg
+tl208_Bq_kg = 4.385e-7        # 0.3594 x 232Th 1.22 +- 0.04 uBq/kg
+sampling_length_cm = 2.9      # depth sampling, exp(-depth/lambda), weighted back to uniform
+
+[barrel]                      # from the gas outward: gap, fibres, layer, copper
+gap_cm = 1.0                  # field-cage region, xenon
+fibre_material = "G4_POLYSTYRENE"   # BCF-91A fibres (Saint-Gobain): polystyrene core, thin PMMA cladding
+fibre_thickness_cm = 0.1      # one layer of 1 x 1 mm2 fibres, facing the gas
+fibre_density_g_cm3 = 1.06    # G4_POLYSTYRENE (BCF-91A core 1.05)
+fibre_bi214_Bq_kg = 4.2e-5    # 226Ra 0.042 mBq/kg
+fibre_tl208_Bq_kg = 2.085e-5  # 0.3594 x 228Th 0.058 mBq/kg
+layer_material = "G4_TEFLON"  # PTFE reflector, 5 mm
+layer_thickness_cm = 0.5
+layer_density_g_cm3 = 2.2     # G4_TEFLON
+layer_bi214_Bq_kg = 5.0e-6    # PTFE 238U < 5 uBq/kg, the limit taken as the value (as NEXT-HD)
+layer_tl208_Bq_kg = 3.702e-8  # 0.3594 x PTFE 232Th 0.103 +- 0.012 uBq/kg
+
+[anode]                       # each end: the ELCC faces the gas
+gap_cm = 0.0
+layer_material = "G4_TEFLON"  # ELCC body, PTFE, 5 mm
+layer_thickness_cm = 0.5
+layer_density_g_cm3 = 2.2
+layer_bi214_Bq_kg = 5.0e-6
+layer_tl208_Bq_kg = 3.702e-8
+sheet_material = "G4_KAPTON"  # one Kapton sheet on each side of the PTFE
+sheet_areal_density_kg_m2 = 0.413   # each sheet; NEXT-HD Figure 8, 1 m2 = 0.413 kg
+sheet_density_g_cm3 = 1.42    # G4_KAPTON: each sheet 0.0291 cm
+sheet_bi214_Bq_kg = 1.10e-4   # Kapton 238U 110 +- 50 uBq/kg
+sheet_tl208_Bq_kg = 2.911e-5  # 0.3594 x Kapton 232Th 81 +- 15 uBq/kg
+
+[cathode]                     # z = 150 cm, the centre of the gas: woven mesh, no support ring
+mesh_material = "G4_STAINLESS-STEEL"   # stainless steel 304, as the LZ grids (arXiv:1910.09124, Table 1)
+mesh_wire_diameter_um = 100.0 # LZ cathode
+mesh_pitch_mm = 5.0           # LZ cathode; wires in both directions
+mesh_density_g_cm3 = 8.0      # G4_STAINLESS-STEEL; disk of 3.14 um, 25 g/m2
+mesh_bi214_Bq_kg = 1.0e-3     # user design input
+mesh_tl208_Bq_kg = 4.0e-4     # user design input
+
+[documentation]   # not read by the simulation
+detector = "Two drift regions of 1.5 m at 400 V/cm about a central cathode; Xe-15.8 % He at 16 bar; 3.1 t of xenon."
+pressure_vessel = "Outside the copper and not simulated."

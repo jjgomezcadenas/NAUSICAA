@@ -446,6 +446,17 @@ iitaca-macros:
 	JULIA_DEPOT_PATH="$(EVENT_JULIA_DEPOT)" $(JULIA) --startup-file=no --project=. scripts/iitaca/write_iitaca_macros.jl
 
 # Radiogenic background: NEXUS macros of the copper-shield runs from the shielding cards, and their tests
+# eITACA with ELCC readout: rates of the whole symmetric detector (both ROIs), 3 sigma discovery potential and pages, from the saved window tables
+.PHONY: elcc-background
+elcc-background:
+	JULIA_DEPOT_PATH="$(EVENT_JULIA_DEPOT)" $(JULIA) --startup-file=no --project=. scripts/background/prepare_elcc_background_rates.jl config/background/ics_eitaca_elcc_sym.toml
+	JULIA_DEPOT_PATH="$(EVENT_JULIA_DEPOT)" $(JULIA) --startup-file=no --project=. scripts/background/prepare_elcc_background_rates.jl config/background/ics_eitaca_elcc_sym.toml --roi=2454,2471
+	JULIA_DEPOT_PATH="$(EVENT_JULIA_DEPOT)" $(JULIA) --startup-file=no --project=. scripts/background/prepare_elcc_sensitivity.jl --asimov
+	JULIA_DEPOT_PATH="$(EVENT_JULIA_DEPOT)" $(JULIA) --startup-file=no --project=. scripts/background/prepare_elcc_sensitivity.jl --fc
+	python3 scripts/background/present_elcc_background_rates.py results/background/IE_SYM_ELCC
+	python3 scripts/background/present_elcc_background_rates.py results/background/IE_SYM_ELCC/roi_2454_2471
+	python3 scripts/background/present_elcc_sensitivity.py
+
 .PHONY: background-macros test-background
 background-macros:
 	JULIA_DEPOT_PATH="$(EVENT_JULIA_DEPOT)" $(JULIA) --startup-file=no --project=. scripts/background/write_background_macros.jl

@@ -3,7 +3,12 @@
 Radiogenic background: fraction of the copper-shield decays that reach the saved
 energy window, from the Geant4 files of one isotope.
 
-  julia --project=. scripts/background/prepare_ics_window.jl <shielding card> <isotope> <folder of .next.h5 files> [OUTPUT.h5]
+  julia --project=. scripts/background/prepare_ics_window.jl <shielding card> <isotope> <folder of .next.h5 files> [OUTPUT.h5] [--source=KEY]
+
+KEY is ics (default, the copper) or a layer source of the card (barrel_layer,
+anode_layer, anode_sheets; Background.layer_sources), generated uniform in its
+volume: the vertex is checked against the volume names and the cylinders of
+the layer, and every event has weight one.
 
 The folder holds the files <isotope>_bNNNNN.next.h5 written by
 background_nexus_array.slurm (region ICS, full decays, events saved when the
@@ -23,11 +28,13 @@ energy deposited in the fiducial gas lies in the window). For each saved event:
  4. The number of decays generated is the sum of num_events over the files
     (MC/configuration).
 
-Writes OUTPUT.h5 (default results/background/<name>/<isotope>/window.h5, schema
+Writes OUTPUT.h5 (default results/background/<name>/<isotope>/window.h5, or
+results/background/<name>/<KEY>/<isotope>/window.h5 for a layer source, schema
 nausicaa.background_window.v1): the event table, the sums of the weights per
 class, the fraction of the decays in the window per class with its error
-sqrt(sum w^2) / N, the copper mass, its activity, the decays per year and the
-events per year in the window per class. An existing output is preserved.
+sqrt(sum w^2) / N, the mass of the source, its activity, the decays per year
+and the events per year in the window per class (source/*; copper/* as well
+for the copper). An existing output is preserved.
 =#
 include(joinpath(@__DIR__, "resolve_background.jl"))
 using HDF5, SHA, Statistics
@@ -58,8 +65,8 @@ end
 
 kind(name) = name == "gamma" ? "gamma" : name in ("e-", "e+") ? "electron" : "other"
 
-"""One file: per-event rows and the number of decays generated."""
-function analyse_file(path::AbstractString, g::ShieldGeometry, batch::Int)
+"""One file: per-event rows and the number of decays generated. `src` is a layer source, or nothing for the copper."""
+function analyse_file(path::AbstractString, g::ShieldGeometry, batch::Int; src = nothing)
     h5open(path, "r") do f
         conf = nexus_configuration(f)
         haskey(conf, "num_events") || error("No num_events in the configuration of $path")
@@ -80,8 +87,15 @@ function analyse_file(path::AbstractString, g::ShieldGeometry, batch::Int)
             length(prim) == 1 || error("Event $e of $path has $(length(prim)) primaries")
             ion = prim[1]
             x, y, z = Float64(ion.initial_x) / 10, Float64(ion.initial_y) / 10, Float64(ion.initial_z) / 10      # mm to cm
-            pc = piece(g, x, y, z)
-            String(ion.initial_volume) == PIECE_VOLUME[pc] || error("Event $e of $path: vertex in $(ion.initial_volume), geometry says $(PIECE_VOLUME[pc])")
+            if src === nothing
+                pc = piece(g, x, y, z)
+                String(ion.initial_volume) == PIECE_VOLUME[pc] || error("Event $e of $path: vertex in $(ion.initial_volume), geometry says $(PIECE_VOLUME[pc])")
+                code = PIECE_CODE[pc]; d = depth_cm(g, x, y, z); w = weight(g, x, y, z)
+            else
+                String(ion.initial_volume) in src.volumes || error("Event $e of $path: vertex in $(ion.initial_volume), not in $(src.volumes)")
+                in_source(src, x, y, z) || error("Event $e of $path: vertex ($x, $y, $z) cm outside the $(src.key)")
+                code = Int8(0); d = 0.0; w = 1.0
+            end
             entering = Set{Int32}(); kinds = String[]
             for id in get(hit_particles, e, Set{Int32}())
                 q = entering_particle(ps, id)
@@ -89,23 +103,29 @@ function analyse_file(path::AbstractString, g::ShieldGeometry, batch::Int)
                 push!(entering, q.particle_id); push!(kinds, kind(String(q.particle_name)))
             end
             class = length(entering) == 0 ? Int8(0) : length(entering) > 1 ? Int8(4) : Int8(findfirst(==(kinds[1]), CLASSES))
-            push!(rows, (event_number = e, batch = batch, x_cm = x, y_cm = y, z_cm = z, piece = PIECE_CODE[pc],
-                         depth_cm = depth_cm(g, x, y, z), weight = weight(g, x, y, z), energy_keV = get(energy, e, 0.0),
+            push!(rows, (event_number = e, batch = batch, x_cm = x, y_cm = y, z_cm = z, piece = code,
+                         depth_cm = d, weight = w, energy_keV = get(energy, e, 0.0),
                          entering = Int32(length(entering)), class = class, ion = String(ion.particle_name)))
         end
         rows, generated, conf
     end
 end
 
-function prepare_ics_window(card_path::AbstractString, isotope::AbstractString, folder::AbstractString, target::AbstractString = "")
+function prepare_ics_window(card_path::AbstractString, isotope::AbstractString, folder::AbstractString, target::AbstractString = ""; source::AbstractString = "ics")
     haskey(ISOTOPE_KEY, isotope) || error("Unknown isotope $isotope (bi214 or tl208)")
     r = resolved_shield(card_path); g = r.geometry; name = r.card.card["name"]
+    src = nothing
+    if source != "ics"
+        i = findfirst(x -> x.key == source, layer_sources(r.card, g))
+        i === nothing && error("No layer source $source in $card_path")
+        src = layer_sources(r.card, g)[i]
+    end
     files = sort(filter(p -> occursin(Regex("^$(isotope)_b\\d{5}\\.next\\.h5\$"), basename(p)), readdir(abspath(folder); join = true)))
     isempty(files) && error("No $(isotope)_bNNNNN.next.h5 under $folder")
     started = time(); rows = NamedTuple[]; generated = 0; shas = String[]; batches = Int[]; window = nothing
     for path in files
         batch = parse(Int, match(r"_b(\d{5})\.next\.h5$", basename(path)).captures[1])
-        fr, n, conf = analyse_file(path, g, batch)
+        fr, n, conf = analyse_file(path, g, batch; src)
         append!(rows, fr); generated += n; push!(shas, bytes2hex(open(sha256, path))); push!(batches, batch)
         w = map(("min_energy", "max_energy")) do k                    # "2420. keV" as stored by NEXUS
             v = split(conf["/Actions/DefaultEventAction/$k"]); length(v) == 2 && v[2] == "keV" || error("Energy $k of $path is not in keV: $(conf["/Actions/DefaultEventAction/$k"])")
@@ -118,8 +138,15 @@ function prepare_ics_window(card_path::AbstractString, isotope::AbstractString, 
     W = [x.weight for x in rows]; C = [x.class for x in rows]
     sumw = [sum(W[C .== c]; init = 0.0) for c in 1:4]; sumw2 = [sum(W[C .== c] .^ 2; init = 0.0) for c in 1:4]
     fraction = sumw ./ generated; error_ = sqrt.(sumw2) ./ generated
-    Bq_kg = r.card.card["ics"][ISOTOPE_KEY[isotope]]; mass = copper_mass_kg(g); per_year = decays_per_year(g, Bq_kg)
-    isempty(target) && (target = joinpath(ROOT, "results/background", name, isotope, "window.h5")); target = abspath(target)
+    if src === nothing
+        Bq_kg = r.card.card["ics"][ISOTOPE_KEY[isotope]]; mass = copper_mass_kg(g)
+    else
+        Bq_kg = isotope == "bi214" ? src.bi214_Bq_kg : src.tl208_Bq_kg; mass = src.mass_kg
+    end
+    per_year = mass * Bq_kg * SECONDS_PER_YEAR
+    isempty(target) && (target = src === nothing ? joinpath(ROOT, "results/background", name, isotope, "window.h5") :
+                                                   joinpath(ROOT, "results/background", name, source, isotope, "window.h5"))
+    target = abspath(target)
     isfile(target) && error("Preserve existing results: $target"); mkpath(dirname(target))
     tmp = target * ".tmp"
     try
@@ -131,7 +158,12 @@ function prepare_ics_window(card_path::AbstractString, isotope::AbstractString, 
             f["window/lower_keV"] = window[1]; f["window/upper_keV"] = window[2]; f["window/source"] = "MC/configuration of the files (DefaultEventAction min_energy, max_energy, keV)"
             for k in fieldnames(ShieldGeometry); f["geometry/$k"] = getfield(g, k); end
             f["geometry/outer_cm"] = outer_cm(g); f["geometry/volume_cm3"] = volume_cm3(g); f["geometry/volume_barrel_cm3"] = volume_barrel_cm3(g); f["geometry/volume_disk_cm3"] = volume_disk_cm3(g)
-            f["copper/mass_kg"] = mass; f["copper/specific_activity_Bq_kg"] = Bq_kg; f["copper/activity_Bq"] = activity_Bq(g, Bq_kg); f["copper/decays_per_year"] = per_year
+            f["source/key"] = source; f["source/region"] = src === nothing ? "ICS" : src.region
+            f["source/material"] = src === nothing ? r.card.card["ics"]["material"] : src.material
+            f["source/mass_kg"] = mass; f["source/specific_activity_Bq_kg"] = Bq_kg; f["source/activity_Bq"] = mass * Bq_kg; f["source/decays_per_year"] = per_year
+            if src === nothing
+                f["copper/mass_kg"] = mass; f["copper/specific_activity_Bq_kg"] = Bq_kg; f["copper/activity_Bq"] = activity_Bq(g, Bq_kg); f["copper/decays_per_year"] = per_year
+            end
             f["classes"] = collect(CLASSES); f["class_codes"] = Int8.(1:4)
             f["window_fraction"] = fraction; f["window_fraction_error"] = error_; f["sum_weights"] = sumw; f["sum_weights_squared"] = sumw2
             f["events_per_year"] = fraction .* per_year; f["events_per_year_error"] = error_ .* per_year
@@ -148,12 +180,13 @@ function prepare_ics_window(card_path::AbstractString, isotope::AbstractString, 
     end
     println("WINDOW $target: $(length(rows)) events of $generated decays; window fraction per class " *
             join(("$(CLASSES[c]) $(round(fraction[c]; sigdigits = 3)) ± $(round(error_[c]; sigdigits = 2)) ($(count(==(c), C)))" for c in 1:4), ", ") *
-            "; copper $(round(mass; digits = 0)) kg, $(round(per_year; sigdigits = 3)) decays per year; events per year in the window " *
+            "; $source $(round(mass; digits = 1)) kg, $(round(per_year; sigdigits = 3)) decays per year; events per year in the window " *
             join(("$(CLASSES[c]) $(round(fraction[c] * per_year; sigdigits = 3))" for c in 1:4), ", "))
     target
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-    3 <= length(ARGS) <= 4 || error("Usage: prepare_ics_window.jl <shielding card> <isotope> <folder> [OUTPUT.h5]")
-    prepare_ics_window(ARGS...)
+    flags = filter(a -> startswith(a, "--source="), ARGS); args = filter(a -> !startswith(a, "--source="), ARGS)
+    3 <= length(args) <= 4 && length(flags) <= 1 || error("Usage: prepare_ics_window.jl <shielding card> <isotope> <folder> [OUTPUT.h5] [--source=KEY]")
+    prepare_ics_window(args...; source = isempty(flags) ? "ics" : split(only(flags), "=")[2])
 end

@@ -132,6 +132,10 @@ in `notes/html/itaca_detector.html`, the scheme in
   conflicts with them, ask before treating it as an approved revision.
 - When requirements, physical assumptions or analysis choices are unclear,
   consult the user before proceeding with the uncertain part of the work.
+- Ask, do not assume. When a new configuration needs a geometry, material,
+  boundary or parameter the user has not given, ask before carrying one over
+  from another detector or card. Writing the assumption in a card or summary
+  does not replace asking.
 - Evaluate user-proposed methods on their merits. Offer a better alternative
   when one comes to mind, with its rationale; otherwise explain why the
   proposal works. Do not agree by default or invent complexity merely to
